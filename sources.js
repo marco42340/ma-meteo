@@ -29,23 +29,25 @@ async function vigilance(dep){const id=code(dep);if(!id)return null;if(!C||Date.
 
 /* ---------- Netatmo ---------- */
 const NK='netatmo';
-async function token(k){
+let TK=null;
+const token=k=>TK||=jeton(k).finally(()=>TK=null);
+async function jeton(k){
  if(k.at&&k.exp>Date.now()+6e4)return k.at;
  const r=await req('https://api.netatmo.com/oauth2/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({grant_type:'refresh_token',refresh_token:k.rt,client_id:k.id,client_secret:k.sec})});
  const j=await r.json().catch(()=>({}));if(!r.ok||!j.access_token)throw Object.assign(Error('cle'),{cle:1,d:j.error?.message||j.error||r.status});
  k.at=j.access_token;k.rt=j.refresh_token||k.rt;k.exp=Date.now()+(j.expires_in||10800)*1000;LS.set(NK,k);return k.at}
 const med=a=>{a=[...a].sort((x,y)=>x-y);const m=a.length>>1;return a.length?(a.length%2?a[m]:(a[m-1]+a[m])/2):null};
 function resume(l,p,el,R){const now=Date.now(),T=[],U=[],P=[],V=[];
- for(const s of l||[]){const[lo,la]=s.place?.location||[],d=Math.hypot((la-p.lat)*111,(lo-p.lon)*111*Math.cos(p.lat*Math.PI/180));if(!(d<=R)||(el!=null&&s.place.altitude!=null&&Math.abs(s.place.altitude-el)>150))continue;
+ for(const s of Array.isArray(l)?l:[]){if(!s?.place)continue;const[lo,la]=s.place.location||[],d=Math.hypot((la-p.lat)*111,(lo-p.lon)*111*Math.cos(p.lat*Math.PI/180));if(!(d<=R)||(el!=null&&s.place.altitude!=null&&Math.abs(s.place.altitude-el)>150))continue;
   for(const m of Object.values(s.measures||{})){
-   if(m.res&&m.type){const t=Object.keys(m.res).sort().pop(),v=m.res[t];if(now-t*1000>H)continue;m.type.forEach((n,i)=>{if(n==='temperature'&&v[i]>-45&&v[i]<55)T.push(v[i]-(el!=null&&s.place.altitude!=null?(el-s.place.altitude)*.0065:0));if(n==='humidity')U.push(v[i])})}
+   if(!m)continue;if(m.res&&Array.isArray(m.type)){const t=Object.keys(m.res).sort((a,b)=>a-b).pop(),v=m.res[t];if(!Array.isArray(v)||!(now-t*1000<=H))continue;m.type.forEach((n,i)=>{if(n==='temperature'&&v[i]!=null&&v[i]>-45&&v[i]<55)T.push(v[i]-(el!=null&&s.place.altitude!=null?(el-s.place.altitude)*.0065:0));if(n==='humidity'&&v[i]>0)U.push(v[i])})}
    if(m.rain_timeutc&&now-m.rain_timeutc*1000<H)P.push({l:m.rain_live||0,h:m.rain_60min||0});
    if(m.wind_timeutc&&now-m.wind_timeutc*1000<H&&m.gust_strength>=0)V.push(m.gust_strength)}}
  let t=null,n=0;if(T.length){const m=med(T),e=Math.max(1.5,3*med(T.map(x=>Math.abs(x-m)))),k=T.filter(x=>Math.abs(x-m)<=e);t=med(k);n=k.length}
  return{t,n,u:U.length?med(U):null,rn:P.length,wet:P.filter(x=>x.l>0).length,rain:P.length?med(P.map(x=>x.h)):null,g:V.length?Math.max(...V):null,R,at:now}}
 async function stations(p,el){const k=LS.get(NK);if(!k?.rt)return null;const tk=await token(k);let b=null;
- for(const R of[4,10]){const a=R/111,o=R/(111*Math.cos(p.lat*Math.PI/180)),r=await req('https://api.netatmo.com/api/getpublicdata?'+new URLSearchParams({lat_ne:p.lat+a,lon_ne:p.lon+o,lat_sw:p.lat-a,lon_sw:p.lon-o,filter:'true'}),{headers:{Authorization:'Bearer '+tk}});
-  const j=await r.json().catch(()=>({}));if(r.status===401||r.status===403){delete k.at;LS.set(NK,k);throw Object.assign(Error('cle'),{cle:1,d:j.error?.message||r.status})}if(!r.ok)throw Error('netatmo '+r.status);
+ for(const R of[4,10]){const a=R/111,o=R/(111*Math.cos(p.lat*Math.PI/180)),r=await req('https://api.netatmo.com/api/getpublicdata?'+new URLSearchParams({lat_ne:(p.lat+a).toFixed(4),lon_ne:(p.lon+o).toFixed(4),lat_sw:(p.lat-a).toFixed(4),lon_sw:(p.lon-o).toFixed(4),filter:'true'}),{headers:{Authorization:'Bearer '+tk}});
+  const j=await r.json().catch(()=>({}));if(r.status===401||r.status===403){delete k.at;LS.set(NK,k);throw Object.assign(Error('cle'),{cle:1,d:j.error?.message||r.status})}if(!r.ok)throw Error('mesures '+r.status+' '+(j.error?.message||''));
   b=resume(j.body,p,el,R);if(b.n>=3)break}
  return b}
 /* test de contact, sans aucune clé : dit seulement si le navigateur a le droit de lire la réponse */

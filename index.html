@@ -121,11 +121,11 @@ th:first-child,td:first-child{text-align:left}thead th{border:0;color:var(--soft
 <button id="nok">Enregistrer et tester</button><button id="ndel" class="x">Effacer</button> <button id="ndiag" class="x" style="color:var(--ink);border-color:var(--soft);margin-top:8px">Tester le contact</button><p id="nmsg" role="status" style="margin-top:12px"></p></details>
 <p class="soft" id="src">Vigilance : Météo-France (data.gouv.fr). Prévisions : Open-Meteo (Météo-France, ECMWF, DWD, NOAA, MeteoSwiss, Met Office). Aurores : NOAA. Qualité de l'air : Copernicus. Photos du lieu : Wikimedia Commons. Photos aériennes : IGN, Sentinel-2 cloudless par EOX (données Copernicus modifiées 2020). Relief : Terrain Tiles. Routes : OpenFreeMap, © OpenMapTiles, © contributeurs OpenStreetMap. Ciel : calculé sur ton téléphone.</p></section>
 </main>
-<script src="astronomy.js?v=6"></script>
+<script src="astronomy.js?v=7"></script>
 <script src="maplibre-gl.js"></script>
-<script src="sources.js?v=6"></script>
-<script src="scene.js?v=6"></script>
-<script src="photo.js?v=6"></script>
+<script src="sources.js?v=7"></script>
+<script src="scene.js?v=7"></script>
+<script src="photo.js?v=7"></script>
 <script>
 {
 const $=i=>document.getElementById(i),A=Astronomy,H=3600e3;
@@ -277,7 +277,7 @@ let O=null,nse=0,OE='';
 const obsOk=()=>O&&O.k===place.lat+','+place.lon&&Date.now()-O.at<30*6e4&&O.n>=3;
 async function mesures(test){const s=++nse,p=place,c=Sources.cles.get();OE='';if(DEMO||!c?.rt){O=null;return}
  try{const o=await Sources.stations(p,W?.el);if(s!==nse)return;O=o&&{...o,k:p.lat+','+p.lon};corrige();if(!test)render()}
- catch(e){console.warn('netatmo',e);if(s===nse){O=null;OE=e.cle?'Netatmo refuse les clés ('+e.d+'). Vérifie-les dans les réglages.':'Netatmo ne répond pas pour le moment.'}if(test)throw e}
+ catch(e){console.warn('netatmo',e);if(s===nse){O=null;OE=e.cle?'Netatmo refuse les clés ('+e.d+'). Vérifie-les dans les réglages.':'Netatmo ne répond pas pour le moment ('+String(e.message||e).slice(0,80)+').'}if(test)throw e}
  finally{if(s===nse)netTxt()}}
 /* recale les prochaines heures sur la mesure, et note l'erreur de chaque modèle */
 function corrige(){if(!W||!obsOk())return;const n=Date.now(),h=W.hours.find(x=>x.t>n-H);if(!h)return;
