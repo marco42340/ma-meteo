@@ -34,12 +34,13 @@ function fall(){ // aucune photo : on passe à la 3D
 function size(){if(!im)return;const h=$('photo').clientHeight,w=$('photo').clientWidth,k=Math.max(h,w/(im.naturalWidth/im.naturalHeight));im.style.height=k*1.06+'px';im.style.width='auto';const d=im.naturalWidth/im.naturalHeight*k*1.06-w,v=k*1.06-h;
  im.getAnimations?.().forEach(a=>a.cancel());const A=`translate(${-d*.12}px,${-v*.2}px)`,B=`translate(${-d*.88}px,${-v*.8}px)`;if(calm||!im.animate)im.style.transform=`translate(${-d/2}px,${-v/2}px)`;else im.animate([{transform:A},{transform:B}],{duration:Math.max(24000,d*70),direction:'alternate',iterations:Infinity,easing:'ease-in-out'})}
 async function go(p,sn){
- if(p0&&p0.lat===p.lat&&p0.lon===p.lon&&p0.n===p.n)return;p0=p;neige=sn;const s=++seq;L=[];$('hero').classList.remove('ph');$('photo').replaceChildren();im=null;$('credit').textContent='';
+ if(p0&&p0.n===p.n&&Math.hypot((p0.lat-p.lat)*111,(p0.lon-p.lon)*78)<3)return;p0=p;neige=sn;const s=++seq;L=[];$('hero').classList.remove('ph');$('photo').replaceChildren();im=null;$('credit').textContent='';
  mode=LS.get('vue')||'photo';buttons();if(mode==='3d'){Scene.mode(true);return}
  Scene.mode(false);load(s)}
 async function load(s){
  const own=LS.get(key());if(own?.data){apply({own:1,u:own.data},s,0)}
- try{L=await find(p0);if(s!==seq)return}catch(e){console.warn('photos',e)}
+ const ck='liste:'+p0.n+(neige?':n':''),old=LS.get(ck);
+ try{if(old&&Date.now()-old.t<7*864e5&&old.L.length)L=old.L;else{const f=await find(p0);if(s!==seq)return;L=f;if(f.length){for(const k of Object.keys(localStorage))if(k.startsWith('liste:'))LS.del(k);LS.set(ck,{t:Date.now(),L})}}}catch(e){console.warn('photos',e)}
  if(s!==seq)return;if(own?.data){buttons();return}
  if(!L.length)return fall();const j=L.findIndex(x=>x.t===own?.t);i=j<0?0:j;apply(L[i],s,5)}
 function buttons(){const on=$('hero').classList.contains('ph');$('bp').hidden=mode==='3d'||L.length<2;$('b3').textContent=mode==='3d'?'Voir la photo':'Vue 3D';$('b3').hidden=mode!=='3d'&&!on;$('bm').hidden=mode==='3d'}
