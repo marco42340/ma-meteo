@@ -45,11 +45,17 @@ function resume(l,p,el,R){const now=Date.now(),T=[],U=[],P=[],V=[];
    if(m.wind_timeutc&&now-m.wind_timeutc*1000<H&&m.gust_strength>=0)V.push(m.gust_strength)}}
  let t=null,n=0;if(T.length){const m=med(T),e=Math.max(1.5,3*med(T.map(x=>Math.abs(x-m)))),k=T.filter(x=>Math.abs(x-m)<=e);t=med(k);n=k.length}
  return{t,n,u:U.length?med(U):null,rn:P.length,wet:P.filter(x=>x.l>0).length,rain:P.length?med(P.map(x=>x.h)):null,g:V.length?Math.max(...V):null,R,at:now}}
-async function stations(p,el){const k=LS.get(NK);if(!k?.rt)return null;const tk=await token(k);let b=null;
- for(const R of[4,10]){const a=R/111,o=R/(111*Math.cos(p.lat*Math.PI/180)),r=await req('https://api.netatmo.com/api/getpublicdata?'+new URLSearchParams({lat_ne:(p.lat+a).toFixed(4),lon_ne:(p.lon+o).toFixed(4),lat_sw:(p.lat-a).toFixed(4),lon_sw:(p.lon-o).toFixed(4),filter:'true'}),{headers:{Authorization:'Bearer '+tk}});
-  const j=await r.json().catch(()=>({}));if(r.status===401||r.status===403){delete k.at;LS.set(NK,k);throw Object.assign(Error('cle'),{cle:1,d:j.error?.message||r.status})}if(!r.ok)throw Error('mesures '+r.status+' '+(j.error?.message||''));
-  b=resume(j.body,p,el,R);if(b.n>=3)break}
- return b}
+const pause=ms=>new Promise(r=>setTimeout(r,ms));
+async function carre(p,R,tk,k){ // un petit carré à la fois ; Netatmo refuse souvent les grands (503)
+ const a=R/111,o=R/(111*Math.cos(p.lat*Math.PI/180)),q=new URLSearchParams({lat_ne:(p.lat+a).toFixed(4),lon_ne:(p.lon+o).toFixed(4),lat_sw:(p.lat-a).toFixed(4),lon_sw:(p.lon-o).toFixed(4)});
+ for(let n=0;;n++){const r=await req('https://api.netatmo.com/api/getpublicdata?'+q,{headers:{Authorization:'Bearer '+tk}}),j=await r.json().catch(()=>({}));
+  if(r.ok)return Array.isArray(j.body)?j.body:[];
+  if(r.status===401||r.status===403){delete k.at;LS.set(NK,k);throw Object.assign(Error('cle'),{cle:1,d:j.error?.message||r.status})}
+  if(r.status<500||n>=2)throw Object.assign(Error('mesures '+r.status+' '+(j.error?.message||'')),{tmp:r.status>=500});await pause(900*(n+1))}}
+async function stations(p,el){const k=LS.get(NK);if(!k?.rt)return null;const tk=await token(k);let b=null,err=null,l=[];
+ for(const R of[1.5,3.5,7]){try{l=await carre(p,R,tk,k)}catch(e){if(e.cle)throw e;err=e;continue}
+  b=resume(l,p,el,R);if(b.n>=3)return b}
+ if(!b)throw err;return b}
 /* test de contact, sans aucune clé : dit seulement si le navigateur a le droit de lire la réponse */
 async function diag(){const t=async(n,f)=>{try{const r=await f();return n+' : lisible ('+r.status+')'}catch(e){return n+' : bloqué ('+(e.name||e)+')'}},g='https://api.netatmo.com/api/getpublicdata?lat_ne=45.6&lon_ne=4.33&lat_sw=45.53&lon_sw=4.25';
  return[await t('Jeton',()=>req('https://api.netatmo.com/oauth2/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token'})),await t('Mesures, en-tête',()=>req(g,{headers:{Authorization:'Bearer aucun'}})),await t('Mesures, simple',()=>req(g))]}

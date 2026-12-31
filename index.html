@@ -121,11 +121,11 @@ th:first-child,td:first-child{text-align:left}thead th{border:0;color:var(--soft
 <button id="nok">Enregistrer et tester</button><button id="ndel" class="x">Effacer</button> <button id="ndiag" class="x" style="color:var(--ink);border-color:var(--soft);margin-top:8px">Tester le contact</button><p id="nmsg" role="status" style="margin-top:12px"></p></details>
 <p class="soft" id="src">Vigilance : Météo-France (data.gouv.fr). Prévisions : Open-Meteo (Météo-France, ECMWF, DWD, NOAA, MeteoSwiss, Met Office). Aurores : NOAA. Qualité de l'air : Copernicus. Photos du lieu : Wikimedia Commons. Photos aériennes : IGN, Sentinel-2 cloudless par EOX (données Copernicus modifiées 2020). Relief : Terrain Tiles. Routes : OpenFreeMap, © OpenMapTiles, © contributeurs OpenStreetMap. Ciel : calculé sur ton téléphone.</p></section>
 </main>
-<script src="astronomy.js?v=7"></script>
+<script src="astronomy.js?v=8"></script>
 <script src="maplibre-gl.js"></script>
-<script src="sources.js?v=7"></script>
-<script src="scene.js?v=7"></script>
-<script src="photo.js?v=7"></script>
+<script src="sources.js?v=8"></script>
+<script src="scene.js?v=8"></script>
+<script src="photo.js?v=8"></script>
 <script>
 {
 const $=i=>document.getElementById(i),A=Astronomy,H=3600e3;
@@ -273,11 +273,11 @@ async function vigi(){const s=++vgs,b=$('vg'),t=$('vgt'),dep=place.dep;b.classNa
   t.innerHTML=v.p.map(p=>`<p><b>${p.now?"Aujourd'hui":'Demain'} : vigilance ${N[p.c]}</b>${p.ph.length?'<br>'+p.ph.map(x=>(x.c<p.c?N[x.c]+' ':'')+x.n+z(x,p)).join(', '):''}</p>`).join('')+`<small>${esc(dep)}. Météo-France, publiée ${dk(v.maj)===dk(Date.now())?"aujourd'hui":'le '+jour(v.maj)} à ${hm(new Date(v.maj))}.</small>`}
  catch(e){console.warn('vigilance',e);if(s===vgs)t.innerHTML='<p><b>Vigilance officielle indisponible ici.</b><br>Cela ne veut pas dire que tout va bien : regarde la carte.</p>'}}
 /* Netatmo : mesures autour du lieu */
-let O=null,nse=0,OE='';
+let O=null,nse=0,OE='',essais=0;
 const obsOk=()=>O&&O.k===place.lat+','+place.lon&&Date.now()-O.at<30*6e4&&O.n>=3;
 async function mesures(test){const s=++nse,p=place,c=Sources.cles.get();OE='';if(DEMO||!c?.rt){O=null;return}
- try{const o=await Sources.stations(p,W?.el);if(s!==nse)return;O=o&&{...o,k:p.lat+','+p.lon};corrige();if(!test)render()}
- catch(e){console.warn('netatmo',e);if(s===nse){O=null;OE=e.cle?'Netatmo refuse les clés ('+e.d+'). Vérifie-les dans les réglages.':'Netatmo ne répond pas pour le moment ('+String(e.message||e).slice(0,80)+').'}if(test)throw e}
+ try{const o=await Sources.stations(p,W?.el);if(s!==nse)return;essais=0;O=o&&{...o,k:p.lat+','+p.lon};corrige();if(!test)render()}
+ catch(e){console.warn('netatmo',e);if(s===nse){if(!e.cle&&obsOk())return;O=null;if(e.tmp&&!test&&essais<4){essais++;setTimeout(()=>{if(s===nse&&!document.hidden)mesures()},45000)}OE=e.cle?'Netatmo refuse les clés ('+e.d+'). Vérifie-les dans les réglages.':e.tmp?'Service Netatmo surchargé, nouvel essai automatique.':'Netatmo ne répond pas pour le moment ('+String(e.message||e).slice(0,80)+').'}if(test)throw e}
  finally{if(s===nse)netTxt()}}
 /* recale les prochaines heures sur la mesure, et note l'erreur de chaque modèle */
 function corrige(){if(!W||!obsOk())return;const n=Date.now(),h=W.hours.find(x=>x.t>n-H);if(!h)return;
@@ -285,7 +285,7 @@ function corrige(){if(!W||!obsOk())return;const n=Date.now(),h=W.hours.find(x=>x
  for(const x of W.hours){x.T0=x.T;if(x.t>n-H&&x.t<n+12*H)x.T+=d*Math.exp(-Math.max(0,x.t-n)/(4*H))}
  const E=store.get('ecarts')||{};if(E._!==h.t){MOD.forEach((m,i)=>{if(h.Ts[i]==null)return;const q=E[m[1]]||[0,0],e=Math.abs(h.Ts[i]-O.t);E[m[1]]=[q[1]?q[0]*.9+e*.1:e,q[1]+1]});E._=h.t;store.set('ecarts',E)}}
 const trustT=n=>{const E=store.get('ecarts')||{},v=MOD.map(m=>E[m[1]]).filter(q=>q&&q[1]>=6);const q=E[n];if(!q||q[1]<6||v.length<3)return 1;const m=v.reduce((a,x)=>a+x[0],0)/v.length;return Math.max(.5,Math.min(2,m/Math.max(.3,q[0])))};
-function netTxt(){const c=Sources.cles.get();$('net').textContent=obsOk()?`Mesuré à l'instant par ${O.n} stations Netatmo à moins de ${O.R} km${O.g!=null?`, rafale maxi ${Math.round(O.g)} km/h`:''}${O.rn&&O.rain>0?`, ${n1(O.rain)} mm de pluie en 1 h`:''}.`:OE||(c?.rt&&O?`Pas assez de stations Netatmo proches (${O.n}) : température issue des modèles.`:'');$('nets').textContent=c?.rt?(OE||'Netatmo est branché.'):'Pas encore branché.'}
+function netTxt(){const c=Sources.cles.get();$('net').textContent=obsOk()?`Mesuré à l'instant par ${O.n} stations Netatmo à moins de ${String(O.R).replace('.',',')} km${O.g!=null?`, rafale maxi ${Math.round(O.g)} km/h`:''}${O.rn&&O.rain>0?`, ${n1(O.rain)} mm de pluie en 1 h`:''}.`:OE||(c?.rt&&O?`Pas assez de stations Netatmo proches (${O.n}) : température issue des modèles.`:'');$('nets').textContent=c?.rt?(OE||'Netatmo est branché.'):'Pas encore branché.'}
 let force=null;
 function scene(){Scene.set(place);const al=hor('Sun',now2(),obs()).altitude,nt=Math.min(1,Math.max(0,(2-al)/10)),c=W?.cur,h=W?.hours.find(x=>x.t>Date.now()-H),lw=live(),k=force?.c??lw?.k??h?.c??1,cc=(force?.cc??lw?.cc??h?.cc??20)/100,T=c?.temperature_2m??5;
  const sn=(k>=70&&k<78)||k===85||k===86,ra=k>=51&&!sn;
@@ -361,7 +361,7 @@ $('vuc').onclick=e=>{const b=e.target.closest('button');if(!b||!W)return;const[t
 /* ---------- réglages Netatmo ---------- */
 $('nok').onclick=async()=>{const v=['nid','nsec','nrt'].map(i=>$(i).value.trim()),m=$('nmsg');if(DEMO){m.textContent="À faire dans l'appli en ligne.";return}if(v.some(x=>!x)){m.textContent='Il manque une des trois valeurs.';return}
  if(!Sources.cles.set(...v)){m.textContent='Ce navigateur refuse de garder les clés (navigation privée ?).';return}m.textContent='Test en cours…';$('nok').disabled=true;
- try{await mesures(true);render();['nid','nsec','nrt'].forEach(i=>$(i).value='');m.textContent=O?.n>=3?`C'est branché : ${n1(O.t)}° mesurés par ${O.n} stations à moins de ${O.R} km.`:`C'est branché, mais seulement ${O?.n||0} station proche à la même altitude ici.`}
+ try{await mesures(true);render();['nid','nsec','nrt'].forEach(i=>$(i).value='');m.textContent=O?.n>=3?`C'est branché : ${n1(O.t)}° mesurés par ${O.n} stations à moins de ${String(O.R).replace('.',',')} km.`:`C'est branché, mais seulement ${O?.n||0} station proche à la même altitude ici.`}
  catch(e){m.textContent=e.cle?`Netatmo refuse les clés (${e.d}). Recopie les trois valeurs, avec un nouveau jeton.`:'Netatmo n\'a pas pu être contacté depuis l\'appli. Envoie-moi une capture de ce message : '+(e.message||e)}finally{$('nok').disabled=false}};
 $('ndiag').onclick=async()=>{$('nmsg').textContent='Test…';$('nmsg').textContent=(await Sources.diag()).join(' | ')};
 $('ndel').onclick=()=>{Sources.cles.del();O=null;OE='';$('nmsg').textContent='Clés effacées de ce téléphone.';if(W)for(const x of W.hours)if(x.T0!=null){x.T=x.T0;delete x.T0}render()};
