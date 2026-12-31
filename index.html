@@ -58,9 +58,14 @@ button,input{font:inherit}button{cursor:pointer}
  <div class="bar"><button id="place" aria-expanded="false">Choisir un lieu</button><button id="gps">Ma position</button></div>
  <div id="find" hidden><label for="q">Ville ou code postal</label><input id="q" type="search" autocomplete="off" placeholder="Ex. Limoges"><div id="res"></div></div>
  <div id="msg" role="status" hidden></div><div id="try" role="group" aria-label="Essayer une ambiance" hidden></div>
- <div class="now"><div id="vues"><button id="bp" hidden>Autre photo</button><button id="bm" hidden>Ma photo</button><button id="b3" hidden>Vue 3D</button><input id="fi" type="file" accept="image/*" hidden></div><h1 id="temp" style="margin:0">–</h1><p id="cond">Chargement…</p><div id="det"></div><div id="vu" hidden><button id="vub" aria-expanded="false">Ce n'est pas ça ?</button><div id="vuc" role="group" aria-label="Ce que tu vois dehors" hidden></div><small id="vut" style="color:#fff"></small></div><p id="skycap"></p><div id="credit"></div></div>
+ <div class="now"><div id="vues"><button id="bp" hidden>Autre photo</button><button id="bm" hidden>Ma photo</button><button id="b3" hidden>Vue 3D</button><input id="fi" type="file" accept="image/*" hidden></div><h1 id="temp" style="margin:0">–</h1><p id="cond">Chargement…</p><div id="det"></div><div id="net" style="font-size:14px;margin-top:4px"></div><div id="vu" hidden><button id="vub" aria-expanded="false">Ce n'est pas ça ?</button><div id="vuc" role="group" aria-label="Ce que tu vois dehors" hidden></div><small id="vut" style="color:#fff"></small></div><p id="skycap"></p><div id="credit"></div></div>
 </div></header>
 <main>
+<style>
+#vg{border-radius:14px;padding:14px 16px;margin-top:18px;border:1px solid var(--line)}#vg p{margin:0 0 6px}#vg b{font-size:18px;line-height:1.25}
+#vg.c2{background:#ffe94a;color:#1a1a1a}#vg.c3{background:#ff9d2e;color:#1a1a1a}#vg.c4{background:#c4161c;color:#fff}#vg.c2 a,#vg.c3 a{color:#1a1a1a}#vg.c4 a{color:#fff}#vg.c2 small,#vg.c3 small,#vg.c4 small{color:inherit}
+</style>
+<div id="vg" role="region" aria-label="Vigilance officielle"><div id="vgt"></div><a id="vig" href="https://vigilance.meteofrance.fr/" target="_blank" rel="noopener">Vigilance officielle Météo-France</a></div>
 <style>
 #rel{display:flex;gap:14px;align-items:flex-start}
 #rel b{display:block;font-size:20px;line-height:1.2}
@@ -69,7 +74,7 @@ button,input{font:inherit}button{cursor:pointer}
 #att:not(:empty){margin-top:14px}#att p{font-weight:600;color:var(--bad)}
 a{color:var(--rain);display:inline-block;padding:10px 14px 10px 0;font-weight:600}
 </style>
-<section aria-label="Fiabilité"><div id="rel"></div><p id="soon" style="margin-top:12px"></p><div id="att"></div><a id="vig" href="https://vigilance.meteofrance.fr/">Vigilance officielle Météo-France</a></section>
+<section aria-label="Fiabilité"><div id="rel"></div><p id="soon" style="margin-top:12px"></p><div id="att"></div></section>
 <style>
 #hours{display:flex;overflow-x:auto;margin:0 -16px;padding:0 16px 8px}
 #hours div{flex:0 0 66px;text-align:center;font-size:14px}
@@ -108,12 +113,19 @@ th:first-child,td:first-child{text-align:left}thead th{border:0;color:var(--soft
 <style>#kp{display:flex;align-items:flex-end;gap:2px;height:110px;margin:14px 0 4px}#kp i{flex:1;background:var(--soft);border-radius:2px 2px 0 0;min-height:2px}#kp i.n{background:var(--ok)}.ax{display:flex;justify-content:space-between}</style>
 <section><h2>Aurores boréales</h2><div id="aur"></div></section>
 <section style="border:0"><h2>Tes autres sources</h2><a href="https://www.facebook.com/search/pages/?q=meteo42">Meteo42 sur Facebook</a> <a href="https://www.lachainemeteo.com/">La Chaîne Météo</a> <a href="https://weathermap.netatmo.com/">Carte Netatmo</a>
-<p class="soft" id="src">Prévisions : Open-Meteo (Météo-France, ECMWF, DWD, NOAA). Aurores : NOAA. Qualité de l'air : Copernicus. Photos du lieu : Wikimedia Commons. Photos aériennes : IGN, Sentinel-2 cloudless par EOX (données Copernicus modifiées 2020). Relief : Terrain Tiles. Routes : OpenFreeMap, © OpenMapTiles, © contributeurs OpenStreetMap. Ciel : calculé sur ton téléphone.</p></section>
+<style>#reg summary{min-height:44px;font-weight:600;cursor:pointer;padding:10px 0}#reg input{display:block;width:100%;height:46px;font-size:16px;border-radius:10px;border:1px solid var(--soft);background:var(--bg);color:var(--ink);padding:0 12px;margin:4px 0 12px}#reg button{min-height:46px;border-radius:23px;border:0;background:var(--rain);color:var(--bg);font-weight:600;padding:0 18px;margin-right:8px}#reg button.x{background:none;color:var(--bad);border:1px solid var(--bad)}</style>
+<details id="reg"><summary>Réglages Netatmo</summary><p id="nets" class="soft"></p><p>Ces clés restent sur ce téléphone et ne servent qu'à interroger Netatmo.</p>
+<label for="nid">Client ID</label><input id="nid" autocomplete="off" autocapitalize="off" spellcheck="false">
+<label for="nsec">Client secret</label><input id="nsec" type="password" autocomplete="off">
+<label for="nrt">Refresh token</label><input id="nrt" type="password" autocomplete="off">
+<button id="nok">Enregistrer et tester</button><button id="ndel" class="x">Effacer</button><p id="nmsg" role="status" style="margin-top:12px"></p></details>
+<p class="soft" id="src">Vigilance : Météo-France (data.gouv.fr). Prévisions : Open-Meteo (Météo-France, ECMWF, DWD, NOAA, MeteoSwiss, Met Office). Aurores : NOAA. Qualité de l'air : Copernicus. Photos du lieu : Wikimedia Commons. Photos aériennes : IGN, Sentinel-2 cloudless par EOX (données Copernicus modifiées 2020). Relief : Terrain Tiles. Routes : OpenFreeMap, © OpenMapTiles, © contributeurs OpenStreetMap. Ciel : calculé sur ton téléphone.</p></section>
 </main>
-<script src="astronomy.js?v=4"></script>
+<script src="astronomy.js?v=5"></script>
 <script src="maplibre-gl.js"></script>
-<script src="scene.js?v=4"></script>
-<script src="photo.js?v=4"></script>
+<script src="sources.js?v=5"></script>
+<script src="scene.js?v=5"></script>
+<script src="photo.js?v=5"></script>
 <script>
 {
 const $=i=>document.getElementById(i),A=Astronomy,H=3600e3;
@@ -157,24 +169,25 @@ function live(){const c=W?.cur,o=store.get('vu');
  if(o&&o.n===place.n&&Date.now()-o.t<H)return{k:o.k,cc:o.cc,txt:o.txt,seen:o.t};
  if(!c)return null;let k=c.weather_code,cc=c.cloud_cover??50;const h=W.hours.find(x=>x.t>Date.now()-H);
  if(k>=51&&k<95&&((c.precipitation??0)<.2||(h?.nb>=3&&h.wf<.5))){const sn=(k>=70&&k<78)||k===85||k===86;return{k:cc>85?3:cc>40?2:1,cc,txt:(cc>85?'Couvert':'Nuageux')+(sn?', averses de neige possibles':', averses possibles')}}
+ if(obsOk()&&O.rn>=3&&O.t>2){const sec=O.wet===0;if(k>=51&&k<95&&sec)return{k:cc>85?3:2,cc,txt:(cc>85?'Couvert':'Nuageux')+', averses possibles'};if(k<51&&O.wet/O.rn>=.5)return{k:61,cc:Math.max(cc,90),txt:'Pluie'}}
  return{k,cc,txt:lib(k)}}
 function norm(a,b){ // fusionne la prévision principale et les modèles
  const h=a.hourly,ix=b.map(x=>x&&new Map(x.hourly.time.map((t,i)=>[t,i]))),now=Date.now();
  const hours=h.time.map((t,i)=>{const get=v=>MOD.map((_,m)=>{const j=ix[m]?.get(t);return j==null?null:b[m].hourly[v]?.[j]??null}),wt=MOD.map(m=>(t*1000-now<48*H?m[2]:m[3])*trust(m[1]));
   const T=get('temperature_2m'),P=get('precipitation'),G=get('wind_gusts_10m'),nb=P.filter(x=>x!=null).length,wa=P.reduce((s,x,i)=>s+(x!=null?wt[i]:0),0),wf=wa?P.reduce((s,x,i)=>s+(x>=.1?wt[i]:0),0)/wa:0;
   let c=h.weather_code[i]??3;const cc=h.cloud_cover[i]??50,rainy=c>=51;
-  const mP=nb?wmed(P,wt):h.precipitation[i]??0,mT=wmed(T,wt)??h.temperature_2m[i];
+  const mP=nb?wmed(P,wt):h.precipitation[i]??0,mT=wmed(T,wt.map((w,i)=>w*trustT(MOD[i][1])))??h.temperature_2m[i];
   if(nb>=3){if(rainy&&wf<.5&&mP<.1)c=cc>85?3:cc>40?2:cc>15?1:0;else if(!rainy&&wf>.5)c=mT<=.5?71:mP>2?63:61}
   return{t:t*1000,T:mT,P:mP,G:wmed(G,wt)??h.wind_gusts_10m[i]??0,pp:h.precipitation_probability?.[i],c,cc,day:h.is_day[i],sf:h.snowfall?.[i],sd:h.snow_depth?.[i],fl:h.freezing_level_height?.[i],Ts:T,Ps:P,nb,wf}}).filter(x=>x.T!=null);
  return{tz:a.timezone,el:a.elevation,cur:a.current,m15:a.minutely_15,hours,multi:b.filter(Boolean).length>1,nm:b.filter(Boolean).length,at:Date.now()}}
 async function load(){
  const s=++seq;$('place').textContent=place.n;say('');
  $('vig').href='https://vigilance.meteofrance.fr/fr/'+(place.dep?place.dep.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z]+/g,'-'):'');
- $('vig').textContent='Vigilance officielle'+(place.dep?' : '+place.dep:' Météo-France');
+ $('vig').textContent='Voir la carte officielle'+(place.dep?' : '+place.dep:'');vigi();
  const key=place.lat.toFixed(2)+','+place.lon.toFixed(2),old=store.get('cache');W=null;
  if(old&&old.key===key&&Date.now()-old.w.at<24*H){W=old.w;K=old.k;tz=W.tz}
  render();
- if(!DEMO&&W&&K&&W.multi&&Date.now()-W.at<8*6e4){last=W.at;return}
+ if(!DEMO&&W&&K&&W.multi&&Date.now()-W.at<8*6e4){last=W.at;mesures();return}
  if(DEMO){[W,K]=demo();tz=W.tz;say("Aperçu : la météo et l'activité solaire affichées sont des exemples. Essaie les ambiances :");render();return}
  const [a,b,k,q]=await Promise.allSettled([
   get(base()+'&current=temperature_2m,precipitation,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m,cloud_cover,is_day&minutely_15=precipitation&forecast_minutely_15=12&hourly=temperature_2m,precipitation,precipitation_probability,weather_code,cloud_cover,wind_gusts_10m,is_day,snowfall,freezing_level_height,snow_depth'),
@@ -183,7 +196,7 @@ async function load(){
   get(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${place.lat.toFixed(3)}&longitude=${place.lon.toFixed(3)}&timezone=auto&timeformat=unixtime&forecast_days=2&current=european_aqi&hourly=uv_index,alder_pollen,birch_pollen,grass_pollen,olive_pollen,ragweed_pollen`)]);
  if(s!==seq)return;last=Date.now();
  if(k.status==='fulfilled'&&Array.isArray(k.value))K=k.value.map(x=>({t:Date.parse(x.time_tag.replace(' ','T').replace(/Z?$/,'Z')),kp:+x.kp})).filter(x=>x.t&&isFinite(x.kp));
- if(a.status==='fulfilled'){W=norm(a.value,b.status==='fulfilled'?b.value:MOD.map(()=>null));W.air=q.status==='fulfilled'?q.value:null;tz=W.tz;store.set('cache',{key,w:W,k:K});if(!W.multi)say('Un seul modèle a répondu : pas de comparaison possible pour le moment.')}
+ if(a.status==='fulfilled'){W=norm(a.value,b.status==='fulfilled'?b.value:MOD.map(()=>null));W.air=q.status==='fulfilled'?q.value:null;mesures();tz=W.tz;store.set('cache',{key,w:W,k:K});if(!W.multi)say('Un seul modèle a répondu : pas de comparaison possible pour le moment.')}
  else say(W?`${a.reason?.message==='quota'?'Service météo saturé':'Pas de connexion à la météo'}. Dernières données : ${hm(new Date(W.at))}.`:a.reason?.message==='quota'?'Le service météo est saturé. Réessaie un peu plus tard.':'Impossible de charger la météo. Vérifie ta connexion, puis touche le nom du lieu.');
  render();
  if(W&&a.status==='fulfilled'&&W.el>=900){const top=spot()?.top||Math.round((W.el+1000)/100)*100,lv=top>=2600?700:800,w=W;
@@ -208,7 +221,7 @@ const CL=['g','o','r'],CN=['bonne','moyenne','faible'];
 /* ---------- affichage météo ---------- */
 function render(){air();cams();try{sky();scene()}catch(e){console.error(e)}try{night()}catch(e){console.error(e)}aurora();if(!W){for(const i of['hours','parts','days','models','rel','att'])$(i).innerHTML='';for(const i of['det','soon','tmr'])$(i).textContent='';$('temp').textContent='–';$('cond').textContent=$('msg').hidden?'Chargement…':'Météo indisponible';return}
  const now=Date.now(),up=W.hours.filter(h=>h.t>now-H),c=W.cur,h0=up[0]||W.hours.at(-1);
- const fresh=now-W.at<2*H&&c,tt=fresh?c.temperature_2m:h0.T;
+ const fresh=now-W.at<2*H&&c,tt=obsOk()?O.t:fresh?c.temperature_2m:h0.T;netTxt();
  $('temp').textContent=Math.round(tt)+'°';
  const lv=live();$('cond').textContent=fresh?lv.txt:lib(h0.c);$('vu').hidden=!fresh||DEMO;$('vut').textContent=lv?.seen?`Selon ce que tu as vu à ${hm(new Date(lv.seen))}.`:'';
  $('det').textContent=fresh?`Ressenti ${Math.round(c.apparent_temperature)}°. Vent de secteur ${dir(c.wind_direction_10m)} ${Math.round(c.wind_speed_10m)} km/h, rafales ${Math.round(c.wind_gusts_10m)}. Humidité ${Math.round(c.relative_humidity_2m)} %.`:'Prévision enregistrée plus tôt.';
@@ -219,7 +232,7 @@ function render(){air();cams();try{sky();scene()}catch(e){console.error(e)}try{n
  const al=[],mg=next.reduce((x,h)=>h.G>x.G?h:x,next[0]||h0),mt=next.reduce((x,h)=>h.T<x.T?h:x,next[0]||h0),mx=next.reduce((x,h)=>h.T>x.T?h:x,next[0]||h0),pr=next.reduce((s,h)=>s+h.P,0),q=h=>`vers ${hh(h.t)} h`;
  if(mg.G>=70)al.push(`Rafales jusqu'à ${Math.round(mg.G)} km/h ${q(mg)}`);if(mt.T<=0)al.push(`Gel : ${Math.round(mt.T)}° ${q(mt)}`);if(mx.T>=34)al.push(`Forte chaleur : ${Math.round(mx.T)}° ${q(mx)}`);if(pr>=30)al.push(`Cumul de pluie important : ${Math.round(pr)} mm en 24 h`);
  const f=(t,s)=>{const e=next.find(t);if(e)al.push(s+' '+q(e))};f(h=>h.c>=95,'Risque d\'orage');f(h=>(h.c>=70&&h.c<78)||h.c===85||h.c===86,'Neige possible');f(h=>[56,57,66,67].includes(h.c),'Risque de verglas');
- $('att').innerHTML=al.map(x=>`<p>${x}</p>`).join('')+(al.length?'<small>Calculé par l\'appli. Seule la vigilance ci-dessous est officielle.</small>':'');
+ $('att').innerHTML=al.map(x=>`<p>${x}</p>`).join('')+(al.length?'<small>Calculé par l\'appli. Seule la vigilance en haut de page est officielle.</small>':'');
  $('hours').innerHTML=up.slice(0,36).map((h,i)=>`<div>${i===0&&fresh?(h={...h,T:tt,c:lv.k},'Maint.'):hh(h.t)===0?cap(fmt(h.t,{weekday:'short'})):hh(h.t)+' h'}${ico(h.c,h.day)}<b>${Math.round(h.T)}°</b><span class="mm">${h.P>=.1?n1(h.P):''}</span><span class="gust">${Math.round(h.G)}</span></div>`).join('');
  const worst=a=>{const n={};a.forEach(h=>n[h.c]=(n[h.c]||0)+(h.c>=51?1.6:1));return +Object.keys(n).sort((x,y)=>n[y]-n[x])[0]};
  const mm=a=>a.reduce((s,h)=>s+h.P,0);
@@ -249,6 +262,30 @@ function cams(){const k=spot()?.cams||[],fr=spot()?.live;if($('cam').dataset.u!=
  for(const n of[24,48]){const v=sn(n);if(v)o.push(`Neige fraîche ici en ${n} h : environ <b>${Math.round(v[0])} cm</b> (de ${Math.round(v[1])} à ${Math.round(v[2])} cm selon ${v[3]} modèles).`)}if(fl.length)o.push(`Limite du gel (isotherme 0°) : ${(a=>a[0]===a[1]?'vers '+a[0]:'entre '+a.join(' et '))([Math.min(...fl),Math.max(...fl)].map(x=>Math.round(x/50)*50))} m.`);
  const N=['Isère','Savoie','Haute-Savoie'].includes(place.dep);
  m.innerHTML='<h2>Montagne</h2>'+x+'</tbody></table><small>Ici : rafales. En haut : vent moyen, les rafales sont plus fortes.</small><div style="margin-top:12px">'+o.map(q=>`<p>${q}</p>`).join('')+`</div><a href="https://meteofrance.com/meteo-montagne${N?'/alpes-du-nord/risques-avalanche':''}" target="_blank" rel="noopener">Bulletin avalanche officiel Météo-France</a>`}
+/* vigilance : jamais de « vert » par défaut, on dit quand on ne sait pas */
+let vgs=0;
+async function vigi(){const s=++vgs,b=$('vg'),t=$('vgt'),dep=place.dep;b.className='';
+ if(DEMO){t.innerHTML='<p>La vigilance officielle s\'affichera ici dans l\'appli en ligne.</p>';return}
+ if(!dep){t.innerHTML='<p>Vigilance officielle : seulement en France.</p>';return}t.innerHTML='<p>Lecture de la vigilance officielle…</p>';
+ try{const v=await Sources.vigilance(dep);if(s!==vgs)return;if(!v){t.innerHTML='<p>Vigilance officielle non lue pour ce département. Vérifie sur la carte.</p>';return}
+  const mx=Math.max(...v.p.map(x=>x.c)),N=['','verte','jaune','orange','rouge'],z=(x,p)=>x.a<=p.a&&x.b>=p.b?'':` (${x.a>p.a?'dès '+hh(x.a)+' h':''}${x.a>p.a&&x.b<p.b?' et ':''}${x.b<p.b?'jusqu\'à '+hh(x.b)+' h':''})`;
+  if(mx>1)b.className='c'+mx;
+  t.innerHTML=v.p.map(p=>`<p><b>${p.now?"Aujourd'hui":'Demain'} : vigilance ${N[p.c]}</b>${p.ph.length?'<br>'+p.ph.map(x=>(x.c<p.c?N[x.c]+' ':'')+x.n+z(x,p)).join(', '):''}</p>`).join('')+`<small>${esc(dep)}. Météo-France, publiée ${dk(v.maj)===dk(Date.now())?"aujourd'hui":'le '+jour(v.maj)} à ${hm(new Date(v.maj))}.</small>`}
+ catch(e){console.warn('vigilance',e);if(s===vgs)t.innerHTML='<p><b>Vigilance officielle indisponible ici.</b><br>Cela ne veut pas dire que tout va bien : regarde la carte.</p>'}}
+/* Netatmo : mesures autour du lieu */
+let O=null,nse=0,OE='';
+const obsOk=()=>O&&O.k===place.lat+','+place.lon&&Date.now()-O.at<30*6e4&&O.n>=3;
+async function mesures(test){const s=++nse,p=place,c=Sources.cles.get();OE='';if(DEMO||!c?.rt){O=null;return}
+ try{const o=await Sources.stations(p,W?.el);if(s!==nse)return;O=o&&{...o,k:p.lat+','+p.lon};corrige();if(!test)render()}
+ catch(e){console.warn('netatmo',e);if(s===nse){O=null;OE=e.cle?'Netatmo refuse les clés ('+e.d+'). Vérifie-les dans les réglages.':'Netatmo ne répond pas pour le moment.'}if(test)throw e}
+ finally{if(s===nse)netTxt()}}
+/* recale les prochaines heures sur la mesure, et note l'erreur de chaque modèle */
+function corrige(){if(!W||!obsOk())return;const n=Date.now(),h=W.hours.find(x=>x.t>n-H);if(!h)return;
+ for(const x of W.hours)if(x.T0!=null)x.T=x.T0;const d=Math.max(-5,Math.min(5,O.t-h.T));
+ for(const x of W.hours){x.T0=x.T;if(x.t>n-H&&x.t<n+12*H)x.T+=d*Math.exp(-Math.max(0,x.t-n)/(4*H))}
+ const E=store.get('ecarts')||{};if(E._!==h.t){MOD.forEach((m,i)=>{if(h.Ts[i]==null)return;const q=E[m[1]]||[0,0],e=Math.abs(h.Ts[i]-O.t);E[m[1]]=[q[1]?q[0]*.9+e*.1:e,q[1]+1]});E._=h.t;store.set('ecarts',E)}}
+const trustT=n=>{const E=store.get('ecarts')||{},v=MOD.map(m=>E[m[1]]).filter(q=>q&&q[1]>=6);const q=E[n];if(!q||q[1]<6||v.length<3)return 1;const m=v.reduce((a,x)=>a+x[0],0)/v.length;return Math.max(.5,Math.min(2,m/Math.max(.3,q[0])))};
+function netTxt(){const c=Sources.cles.get();$('net').textContent=obsOk()?`Mesuré à l'instant par ${O.n} stations Netatmo à moins de ${O.R} km${O.g!=null?`, rafale maxi ${Math.round(O.g)} km/h`:''}${O.rn&&O.rain>0?`, ${n1(O.rain)} mm de pluie en 1 h`:''}.`:OE||(c?.rt&&O?`Pas assez de stations Netatmo proches (${O.n}) : température issue des modèles.`:'');$('nets').textContent=c?.rt?(OE||'Netatmo est branché.'):'Pas encore branché.'}
 let force=null;
 function scene(){Scene.set(place);const al=hor('Sun',now2(),obs()).altitude,nt=Math.min(1,Math.max(0,(2-al)/10)),c=W?.cur,h=W?.hours.find(x=>x.t>Date.now()-H),lw=live(),k=force?.c??lw?.k??h?.c??1,cc=(force?.cc??lw?.cc??h?.cc??20)/100,T=c?.temperature_2m??5;
  const sn=(k>=70&&k<78)||k===85||k===86,ra=k>=51&&!sn;
@@ -320,6 +357,13 @@ $('vub').onclick=()=>{const o=$('vuc').hidden;$('vuc').hidden=!o;$('vub').setAtt
 $('vuc').onclick=e=>{const b=e.target.closest('button');if(!b||!W)return;const[txt,k,cc]=VU[b.dataset.i],h=W.hours.find(x=>x.t>Date.now()-H),wet=k===61||k===71,N=store.get('notes')||{},id=place.n+(h?.t||0);
  if(h&&N._!==id){MOD.forEach((m,i)=>{const p=h.Ps[i];if(p==null)return;const q=N[m[1]]||[0,0];q[1]++;if((p>=.1)===wet)q[0]++;N[m[1]]=q});N._=id;store.set('notes',N)}
  store.set('vu',{n:place.n,t:Date.now(),k,cc,txt});$('vuc').hidden=true;$('vub').setAttribute('aria-expanded',false);render()};
+
+/* ---------- réglages Netatmo ---------- */
+$('nok').onclick=async()=>{const v=['nid','nsec','nrt'].map(i=>$(i).value.trim()),m=$('nmsg');if(DEMO){m.textContent="À faire dans l'appli en ligne.";return}if(v.some(x=>!x)){m.textContent='Il manque une des trois valeurs.';return}
+ if(!Sources.cles.set(...v)){m.textContent='Ce navigateur refuse de garder les clés (navigation privée ?).';return}m.textContent='Test en cours…';$('nok').disabled=true;
+ try{await mesures(true);render();['nid','nsec','nrt'].forEach(i=>$(i).value='');m.textContent=O?.n>=3?`C'est branché : ${n1(O.t)}° mesurés par ${O.n} stations à moins de ${O.R} km.`:`C'est branché, mais seulement ${O?.n||0} station proche à la même altitude ici.`}
+ catch(e){m.textContent=e.cle?`Netatmo refuse les clés (${e.d}). Recopie les trois valeurs, avec un nouveau jeton.`:'Netatmo n\'a pas pu être contacté depuis l\'appli. Envoie-moi une capture de ce message : '+(e.message||e)}finally{$('nok').disabled=false}};
+$('ndel').onclick=()=>{Sources.cles.del();O=null;OE='';$('nmsg').textContent='Clés effacées de ce téléphone.';if(W)for(const x of W.hours)if(x.T0!=null){x.T=x.T0;delete x.T0}render()};
 
 /* ---------- lieu ---------- */
 const setPlace=p=>{place=p;store.set('lieu',p);W=null;nk='';toggle(false);load()};
