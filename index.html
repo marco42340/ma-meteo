@@ -31,10 +31,13 @@ button,input{font:inherit}button{cursor:pointer}
 #hero{position:relative;color:#fff;overflow:hidden;background:#0b1330}
 #sky{position:absolute;inset:0;width:100%;height:100%}
 .in{position:relative;max-width:860px;margin:auto;padding:calc(14px + env(safe-area-inset-top)) 16px 20px;min-height:660px;display:flex;flex-direction:column}
-#map{position:absolute!important;left:0;right:0;top:34%;bottom:0;opacity:0;transition:opacity 1.6s}#map.on{opacity:1}#map canvas{position:absolute;inset:0;outline:0}
-#tint,#fx,#scrim{position:absolute;pointer-events:none}#tint{inset:40% 0 0}#fx{inset:0;width:100%;height:100%}
+#map{position:absolute!important;inset:0;opacity:0;transition:opacity 1.6s}#map.on{opacity:1}#map canvas{position:absolute;inset:0;outline:0}
+#tint,#fx,#scrim{position:absolute;pointer-events:none}#tint{inset:30% 0 0;-webkit-mask-image:linear-gradient(#0000,#000 40%);mask-image:linear-gradient(#0000,#000 40%)}#fx{inset:0;width:100%;height:100%}
 #scrim{inset:36% 0 0;background:linear-gradient(#fff0,#fff0 25%,#060c1caa 62%,#060c1ce6)}
 #try{display:flex;gap:6px;overflow-x:auto;margin-top:8px}#try button{flex:none;min-height:44px;border:0;border-radius:22px;padding:0 14px;background:#0009;color:#fff;font-size:14px}#try button[aria-pressed=true]{background:#fff;color:#141a2a}
+#photo{position:absolute;inset:0;overflow:hidden;opacity:0;transition:opacity 1.2s,filter 1s}.ph #photo{opacity:1}#photo img{position:absolute;left:0;top:0;max-width:none;will-change:transform}
+.ph #map,.ph #sky{visibility:hidden}.ph #tint{inset:0;-webkit-mask-image:none;mask-image:none}.ph #scrim{inset:0;background:linear-gradient(#060c1c88,#060c1c00 22%,#060c1c00 45%,#060c1c99 70%,#060c1ce6)}
+#vues{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}#vues button{min-height:44px;border:0;border-radius:22px;padding:0 14px;background:#0009;color:#fff;font-size:14px;font-weight:600}#credit{font-size:13px;margin-top:4px}#credit a{color:#fff;font-weight:400;padding:4px 0}
 .bar{display:flex;gap:8px;align-items:center}
 .bar button{min-height:44px;border:0;border-radius:22px;background:#0009;color:#fff;padding:0 16px;font-weight:600}
 #place{flex:1;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -49,12 +52,12 @@ button,input{font:inherit}button{cursor:pointer}
 #det{font-size:15px}
 #skycap{font-size:13px;opacity:.95;margin:10px 0 0}
 </style>
-<header id="hero"><svg id="sky" aria-hidden="true"></svg><div id="map" aria-hidden="true"></div><div id="tint"></div><canvas id="fx" aria-hidden="true"></canvas><div id="scrim"></div>
+<header id="hero"><svg id="sky" aria-hidden="true"></svg><div id="map" aria-hidden="true"></div><div id="photo" aria-hidden="true"></div><div id="tint"></div><canvas id="fx" aria-hidden="true"></canvas><div id="scrim"></div>
 <div class="in">
  <div class="bar"><button id="place" aria-expanded="false">Choisir un lieu</button><button id="gps">Ma position</button></div>
  <div id="find" hidden><label for="q">Ville ou code postal</label><input id="q" type="search" autocomplete="off" placeholder="Ex. Limoges"><div id="res"></div></div>
  <div id="msg" role="status" hidden></div><div id="try" role="group" aria-label="Essayer une ambiance" hidden></div>
- <div class="now"><h1 id="temp" style="margin:0">–</h1><p id="cond">Chargement…</p><div id="det"></div><p id="skycap"></p></div>
+ <div class="now"><div id="vues"><button id="bp" hidden>Autre photo</button><button id="bm" hidden>Ma photo</button><button id="b3" hidden>Vue 3D</button><input id="fi" type="file" accept="image/*" hidden></div><h1 id="temp" style="margin:0">–</h1><p id="cond">Chargement…</p><div id="det"></div><p id="skycap"></p><div id="credit"></div></div>
 </div></header>
 <main>
 <style>
@@ -75,7 +78,7 @@ a{color:var(--rain);display:inline-block;padding:10px 14px 10px 0;font-weight:60
 .gust{color:var(--soft);font-size:13px}
 </style>
 <section id="mont" hidden></section>
-<section><h2>Webcams</h2><div id="cams"></div></section>
+<section><h2>Webcams</h2><div id="cam"></div><div id="cams"></div></section>
 <section><h2>Heure par heure</h2><div id="hours" tabindex="0" role="group" aria-label="Prévisions des 36 prochaines heures"></div><small>Pluie en mm, puis rafales en km/h.</small></section>
 <style>
 #parts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));text-align:center;font-size:14px;margin-bottom:12px}
@@ -104,11 +107,12 @@ th:first-child,td:first-child{text-align:left}thead th{border:0;color:var(--soft
 <style>#kp{display:flex;align-items:flex-end;gap:2px;height:110px;margin:14px 0 4px}#kp i{flex:1;background:var(--soft);border-radius:2px 2px 0 0;min-height:2px}#kp i.n{background:var(--ok)}.ax{display:flex;justify-content:space-between}</style>
 <section><h2>Aurores boréales</h2><div id="aur"></div></section>
 <section style="border:0"><h2>Tes autres sources</h2><a href="https://www.facebook.com/search/pages/?q=meteo42">Meteo42 sur Facebook</a> <a href="https://www.lachainemeteo.com/">La Chaîne Météo</a> <a href="https://weathermap.netatmo.com/">Carte Netatmo</a>
-<p class="soft" id="src">Prévisions : Open-Meteo (Météo-France, ECMWF, DWD, NOAA). Aurores : NOAA. Qualité de l'air : Copernicus. Photos aériennes : IGN, Sentinel-2 cloudless par EOX (données Copernicus modifiées 2020). Relief : Terrain Tiles. Routes : OpenFreeMap, © OpenMapTiles, © contributeurs OpenStreetMap. Ciel : calculé sur ton téléphone.</p></section>
+<p class="soft" id="src">Prévisions : Open-Meteo (Météo-France, ECMWF, DWD, NOAA). Aurores : NOAA. Qualité de l'air : Copernicus. Photos du lieu : Wikimedia Commons. Photos aériennes : IGN, Sentinel-2 cloudless par EOX (données Copernicus modifiées 2020). Relief : Terrain Tiles. Routes : OpenFreeMap, © OpenMapTiles, © contributeurs OpenStreetMap. Ciel : calculé sur ton téléphone.</p></section>
 </main>
-<script src="astronomy.js"></script>
+<script src="astronomy.js?v=2"></script>
 <script src="maplibre-gl.js"></script>
-<script src="scene.js"></script>
+<script src="scene.js?v=2"></script>
+<script src="photo.js?v=2"></script>
 <script>
 {
 const $=i=>document.getElementById(i),A=Astronomy,H=3600e3;
@@ -153,7 +157,7 @@ function norm(a,b){ // fusionne la prévision principale et les modèles
   let c=h.weather_code[i]??3;const cc=h.cloud_cover[i]??50,rainy=c>=51;
   const mP=nb?wmed(P,wt):h.precipitation[i]??0,mT=wmed(T,wt)??h.temperature_2m[i];
   if(nb>=3){if(rainy&&wf<.5&&mP<.1)c=cc>85?3:cc>40?2:cc>15?1:0;else if(!rainy&&wf>.5)c=mT<=.5?71:mP>2?63:61}
-  return{t:t*1000,T:mT,P:mP,G:wmed(G,wt)??h.wind_gusts_10m[i]??0,pp:h.precipitation_probability?.[i],c,cc,day:h.is_day[i],sf:h.snowfall?.[i],fl:h.freezing_level_height?.[i],Ts:T,Ps:P,nb,wf}}).filter(x=>x.T!=null);
+  return{t:t*1000,T:mT,P:mP,G:wmed(G,wt)??h.wind_gusts_10m[i]??0,pp:h.precipitation_probability?.[i],c,cc,day:h.is_day[i],sf:h.snowfall?.[i],sd:h.snow_depth?.[i],fl:h.freezing_level_height?.[i],Ts:T,Ps:P,nb,wf}}).filter(x=>x.T!=null);
  return{tz:a.timezone,el:a.elevation,cur:a.current,m15:a.minutely_15,hours,multi:b.filter(Boolean).length>1,nm:b.filter(Boolean).length,at:Date.now()}}
 async function load(){
  const s=++seq;$('place').textContent=place.n;say('');
@@ -164,7 +168,7 @@ async function load(){
  render();
  if(DEMO){[W,K]=demo();tz=W.tz;say("Aperçu : la météo et l'activité solaire affichées sont des exemples. Essaie les ambiances :");render();return}
  const [a,b,k,q]=await Promise.allSettled([
-  get(base()+'&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m,cloud_cover,is_day&minutely_15=precipitation&forecast_minutely_15=12&hourly=temperature_2m,precipitation,precipitation_probability,weather_code,cloud_cover,wind_gusts_10m,is_day,snowfall,freezing_level_height'),
+  get(base()+'&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m,cloud_cover,is_day&minutely_15=precipitation&forecast_minutely_15=12&hourly=temperature_2m,precipitation,precipitation_probability,weather_code,cloud_cover,wind_gusts_10m,is_day,snowfall,freezing_level_height,snow_depth'),
   Promise.all(MOD.map(async m=>{for(const id of m[0])try{const r=await get(base()+'&hourly=temperature_2m,precipitation,wind_gusts_10m&models='+id);if(r.hourly?.temperature_2m?.some(x=>x!=null))return r}catch{}return null})),
   get('https://services.swpc.noaa.gov/products/noaa-planetary-k-index-forecast.json'),
   get(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${place.lat.toFixed(3)}&longitude=${place.lon.toFixed(3)}&timezone=auto&timeformat=unixtime&forecast_days=2&current=european_aqi&hourly=uv_index,alder_pollen,birch_pollen,grass_pollen,olive_pollen,ragweed_pollen`)]);
@@ -201,7 +205,7 @@ function render(){air();cams();try{sky();scene()}catch(e){console.error(e)}try{n
  $('det').textContent=fresh?`Ressenti ${Math.round(c.apparent_temperature)}°. Vent de secteur ${dir(c.wind_direction_10m)} ${Math.round(c.wind_speed_10m)} km/h, rafales ${Math.round(c.wind_gusts_10m)}. Humidité ${Math.round(c.relative_humidity_2m)} %.`:'Prévision enregistrée plus tôt.';
  const today=dk(now),tm=W.hours.find(h=>h.t>now&&dk(h.t)!==today),tk=tm&&dk(tm.t),next=up.slice(0,24),tom=W.hours.filter(h=>dk(h.t)===tk);
  const a=conf(next),b=conf(tom);
- $('rel').innerHTML=a?`<span class="pill ${CL[a.l]}"></span><div><b>Fiabilité ${CN[a.l]} sur 24 h${b?', '+CN[b.l]+' pour demain':''}</b>${a.sp<=1?`Les ${W.nm} modèles comparés sont proches sur la température`:`Les ${W.nm} modèles comparés divergent sur la température`} (à ${n1(a.sp)}° près) et ${a.spl>.12?'ne sont pas d\'accord sur la pluie':'d\'accord sur la pluie'}.</div>`:'<div><b>Fiabilité non calculée</b>Il faut au moins deux modèles pour comparer.</div>';
+ $('rel').innerHTML=a?`<span class="pill ${CL[a.l]}"></span><div><b>Fiabilité ${CN[a.l]} sur 24 h${b?', '+CN[b.l]+' pour demain':''}</b>${a.sp<=1?`Les ${W.nm} modèles comparés sont proches sur la température`:`Les ${W.nm} modèles comparés divergent sur la température`} (à ${n1(a.sp)}° près) et ${a.spl>.12?'ne sont pas d\'accord sur la pluie ou la neige':'d\'accord sur la pluie ou la neige'}.</div>`:'<div><b>Fiabilité non calculée</b>Il faut au moins deux modèles pour comparer.</div>';
  const m=W.m15?.precipitation;$('soon').textContent=fresh&&m&&m.some(x=>x!=null)?(m.some(x=>x>=.1)?(m[0]>=.1?'Il pleut ou va pleuvoir tout de suite.':`Pluie possible dans environ ${m.findIndex(x=>x>=.1)*15} min.`):'Pas de pluie prévue dans les 3 prochaines heures.'):'';
  const al=[],mg=next.reduce((x,h)=>h.G>x.G?h:x,next[0]||h0),mt=next.reduce((x,h)=>h.T<x.T?h:x,next[0]||h0),mx=next.reduce((x,h)=>h.T>x.T?h:x,next[0]||h0),pr=next.reduce((s,h)=>s+h.P,0),q=h=>`vers ${hh(h.t)} h`;
  if(mg.G>=70)al.push(`Rafales jusqu'à ${Math.round(mg.G)} km/h ${q(mg)}`);if(mt.T<=0)al.push(`Gel : ${Math.round(mt.T)}° ${q(mt)}`);if(mx.T>=34)al.push(`Forte chaleur : ${Math.round(mx.T)}° ${q(mx)}`);if(pr>=30)al.push(`Cumul de pluie important : ${Math.round(pr)} mm en 24 h`);
@@ -223,9 +227,9 @@ function air(){const q=W?.air,o=[];if(q){const v=q.current?.european_aqi;if(v!=n
  const p=[['alder_pollen','aulne'],['birch_pollen','bouleau'],['grass_pollen','graminées'],['olive_pollen','olivier'],['ragweed_pollen','ambroisie']].filter(x=>mx(x[0])>=10).map(x=>x[1]);if(p.length)o.push('Pollens présents : <b>'+p.join(', ')+'</b>')}
  $('air').innerHTML=o.length?'<h2>Air et soleil, prochaines 24 h</h2>'+o.map(x=>`<p>${x}</p>`).join(''):''}
 /* webcams et montagne : stations connues, sinon carte des webcams autour du lieu */
-const SPOTS=[{la:45.0116,lo:6.1255,top:3400,cams:[['Glacier 3400 m en direct','https://www.skaping.com/les2alpes/3400m'],['Les 8 webcams des 2 Alpes, de 2100 à 3400 m','https://www.les2alpes.com/hiver/live/webcams/'],['Pistes, remontées et météo de la station','https://www.les2alpes.com/hiver/live/']]}];
+const SPOTS=[{la:45.0116,lo:6.1255,top:3400,live:'https://www.skaping.com/les2alpes/3400m',cams:[['Glacier 3400 m en direct','https://www.skaping.com/les2alpes/3400m'],['Les 8 webcams des 2 Alpes, de 2100 à 3400 m','https://www.les2alpes.com/hiver/live/webcams/'],['Pistes, remontées et météo de la station','https://www.les2alpes.com/hiver/live/']]}];
 const spot=()=>SPOTS.find(q=>Math.hypot((q.la-place.lat)*111,(q.lo-place.lon)*78)<9);
-function cams(){const k=spot()?.cams||[];$('cams').innerHTML=[...k,['Carte des webcams autour de '+place.n,`https://www.windy.com/-Webcams/webcams?${place.lat.toFixed(3)},${place.lon.toFixed(3)},11`]].map(([n,u])=>`<a href="${u}" target="_blank" rel="noopener" style="display:block;padding:11px 0">${esc(n)}</a>`).join('');
+function cams(){const k=spot()?.cams||[],fr=spot()?.live;if($('cam').dataset.u!==(fr||'')){$('cam').dataset.u=fr||'';$('cam').innerHTML=fr&&!DEMO?`<iframe src="${fr}" title="Webcam en direct" loading="lazy" allowfullscreen style="width:100%;aspect-ratio:4/3;border:0;border-radius:12px;background:#111a30"></iframe>`:''}$('cams').innerHTML=[...k,['Carte des webcams autour de '+place.n,`https://www.windy.com/-Webcams/webcams?${place.lat.toFixed(3)},${place.lon.toFixed(3)},11`]].map(([n,u])=>`<a href="${u}" target="_blank" rel="noopener" style="display:block;padding:11px 0">${esc(n)}</a>`).join('');
  const m=$('mont');if(!W||!(W.el>=900)){m.hidden=true;return}m.hidden=false;
  const nx=W.hours.filter(h=>h.t>Date.now()-H),sn=n=>nx.slice(0,n).reduce((a,h)=>a+(h.sf||0),0),fl=nx.slice(0,24).map(h=>h.fl).filter(x=>x!=null),t=(W.top?.h||[]).filter(h=>h.t>Date.now()-H).slice(0,12),mm=(a,f)=>[Math.min(...a.map(f)),Math.max(...a.map(f))].map(Math.round);
  const b=mm(nx.slice(0,12),h=>h.T),o=[];
@@ -236,9 +240,9 @@ function cams(){const k=spot()?.cams||[];$('cams').innerHTML=[...k,['Carte des w
  const N=['Isère','Savoie','Haute-Savoie'].includes(place.dep);
  m.innerHTML='<h2>Montagne</h2>'+x+'</tbody></table><div style="margin-top:12px">'+o.map(q=>`<p>${q}</p>`).join('')+`</div><a href="https://meteofrance.com/meteo-montagne${N?'/alpes-du-nord/enneigement':''}" target="_blank" rel="noopener">Bulletin avalanche officiel Météo-France</a>`}
 let force=null;
-function scene(){Scene.go(place);const al=hor('Sun',now2(),obs()).altitude,nt=Math.min(1,Math.max(0,(2-al)/10)),c=W?.cur,h=W?.hours.find(x=>x.t>Date.now()-H),k=force?.c??c?.weather_code??h?.c??1,cc=(force?.cc??c?.cloud_cover??h?.cc??20)/100,T=c?.temperature_2m??5;
+function scene(){Scene.set(place);const al=hor('Sun',now2(),obs()).altitude,nt=Math.min(1,Math.max(0,(2-al)/10)),c=W?.cur,h=W?.hours.find(x=>x.t>Date.now()-H),k=force?.c??c?.weather_code??h?.c??1,cc=(force?.cc??c?.cloud_cover??h?.cc??20)/100,T=c?.temperature_2m??5;
  const sn=(k>=70&&k<78)||k===85||k===86,ra=k>=51&&!sn;
- Scene.fx({night:nt,cloud:sn||ra?Math.max(.85,cc):cc,snow:sn?(k===75||k===86?2:1):0,white:sn&&(force||T<=1)?.8:0,rain:ra?(k>=95||k===65||k===82?3:k===63||k===81?2:1):0,fog:k>=45&&k<50?1:0,storm:k>=95?1:0,wind:c?.wind_speed_10m??10})}
+ Scene.fx({night:nt,cloud:sn||ra?Math.max(.85,cc):cc,snow:sn?(k===75||k===86?2:1):0,white:sn&&(force||T<=1)?.85:Math.min(.85,(h?.sd??0)*6),haut:(W?.el??0)>=700,rain:ra?(k>=95||k===65||k===82?3:k===63||k===81?2:1):0,fog:k>=45&&k<50?1:0,storm:k>=95?1:0,wind:c?.wind_speed_10m??10});if(DEMO||W||$('msg').textContent)Photo.go(place,sn||(h?.sd??0)>.05)}
 const now2=()=>force?.h!=null?new Date(new Date().setHours(force.h,force.m||0,0,0)):new Date();
 
 /* ---------- ciel ---------- */
@@ -249,10 +253,10 @@ const PL=[['Venus','Vénus','#fff6d8',4],['Jupiter','Jupiter','#ffe6bd',3.6],['M
 const mix=(a,b,t)=>'#'+[1,3,5].map(i=>Math.round(parseInt(a.substr(i,2),16)*(1-t)+parseInt(b.substr(i,2),16)*t).toString(16).padStart(2,'0')).join('');
 function moonPath(p,r,day){const k=Math.cos(p*Math.PI/180),w=p<=180;return`<g transform="scale(${w?1:-1} 1)">${day?'':`<circle r="${r}" fill="#3a4362"/>`}<path d="M0 ${-r}A${r} ${r} 0 0 1 0 ${r}A${Math.abs(k)*r} ${r} 0 0 ${k>0?0:1} 0 ${-r}" fill="#fbf4dc"/></g>`}
 function sky(){
- const s=$('sky'),w=s.clientWidth||390,h=s.clientHeight||660,d=now2(),o=obs(),su=hor('Sun',d,o),al=su.altitude,cc=force?.cc??W?.cur?.cloud_cover??0;
+ const s=$('sky'),w=s.clientWidth||390,h=s.clientHeight||660,d=now2(),o=obs(),su=hor('Sun',d,o),al=su.altitude,kc=force?.c??W?.cur?.weather_code??0,cc=Math.max(force?.cc??W?.cur?.cloud_cover??0,kc>=51?95:0);
  const ks=[[-18,'#060a1e','#17204a'],[-8,'#0d1742','#4a4a7c'],[-1,'#23407f','#d9784f'],[6,'#2b6cb8','#e0a878'],[18,'#1c68bd','#7db4e0'],[90,'#1560b6','#6aaee6']];
  let i=ks.findIndex(k=>al<k[0]);let top,bot;if(i<=0){[,top,bot]=i<0?ks.at(-1):ks[0]}else{const a=ks[i-1],b=ks[i],t=(al-a[0])/(b[0]-a[0]);top=mix(a[1],b[1],t);bot=mix(a[2],b[2],t)}
- const g=cc/100*.6,gr=al>0?'#6b7a90':'#1c2234';top=mix(top,gr,g);bot=mix(bot,gr,g);
+ const g=cc<50?cc/100*.4:.2+(cc-50)/50*.7,D=al>0,N=al<-6;top=mix(top,D?'#8794a8':N?'#1c2234':'#4d566c',g);bot=mix(bot,D?'#c6ccd5':N?'#262d42':'#8b8c9c',g);
  const X=z=>(z-80)/200*w,Y=a=>h*.4-a/68*(h*.4-84);let out='',names=[];
  const put=(z,a,f)=>{if(a>0&&z>82&&z<278)out+=f(X(z),Math.max(84,Y(a)))};
  if(al<-4){const op=Math.min(1,(-al-4)/8)*(1-cc/100*.85);for(const[ra,de,r]of ST){const q=A.Horizon(d,o,ra,de,'normal');put(q.azimuth,q.altitude,(x,y)=>`<circle cx="${x}" cy="${y}" r="${r*.8}" fill="#fff" opacity="${op}"/>`)}
