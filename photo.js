@@ -25,7 +25,7 @@ const ok=q=>{const f=q.imageinfo?.[0];return f&&/jpe?g/.test(f.mime)&&f.width>=8
 const key=()=>'photo:'+p0.n;
 function apply(x,s,tries){ // charge puis fait apparaître la photo
  const n=new Image();n.alt='';n.decoding='async';
- n.onload=()=>{if(s!==seq)return;$('photo').replaceChildren(n);im=n;size();$('hero').classList.add('ph');
+ n.onload=()=>{if(s!==seq)return;$('photo').replaceChildren(n);im=n;size();$('hero').classList.add('ph');Scene.fx({});
   const c=$('credit');c.replaceChildren();if(x.own)c.textContent='Ta photo';else{const a=document.createElement('a');a.href=x.d;a.target='_blank';a.rel='noopener';a.textContent=`Photo : ${x.a||'Wikimedia Commons'}, ${x.l}`;c.append(a)}buttons()};
  n.onerror=()=>{if(s!==seq)return;if(!x.own&&tries>0&&L.length>1){i=(i+1)%L.length;apply(L[i],s,tries-1)}else fall()};
  n.src=x.u}

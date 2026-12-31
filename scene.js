@@ -33,8 +33,8 @@ function ground(){if(!map||!ready)return;const w=F.white;for(const l of map.getS
  const e=F.haut?1.15:1.8;if(map.getTerrain()?.exaggeration!==e)map.setTerrain({source:'dem',exaggeration:e})}
 function fx(n){Object.assign(F,n);const b=1-F.night*.5-F.cloud*.18*(1-F.night)-F.storm*.12;
  $('map').style.filter=`brightness(${(b+F.white*.08).toFixed(2)}) saturate(${(1.15-F.night*.45-F.cloud*.3).toFixed(2)}) contrast(1.05)`;
- $('photo').style.filter=`brightness(${(1-F.night*.5-F.cloud*.12*(1-F.night)-F.storm*.15).toFixed(2)}) saturate(${(1.05-F.cloud*.3-F.night*.3).toFixed(2)})`;
- $('tint').style.background=F.night>.05&&!F.lit?`rgba(16,28,84,${F.night*.34})`:'none';if(ready){night();ground()}parts=[]}
+ $('photo').style.filter=`brightness(${(1-F.night*.5-F.cloud*.12*(1-F.night)-F.storm*.15).toFixed(2)}) saturate(${(1.05-Math.max(0,F.cloud-.4)*.95-F.night*.3).toFixed(2)})`;
+ $('tint').style.background=F.night>.05?`rgba(16,28,84,${F.night*.34})`:F.cloud>.7&&window.Photo?.on()?`linear-gradient(rgba(122,132,148,${(F.cloud-.6)*1.5}),rgba(122,132,148,${(F.cloud-.6)*.7}) 45%,transparent 80%)`:'none';if(ready){night();ground()}parts=[]}
 /* nuages, pluie, neige, brouillard, éclairs */
 let parts=[],cl=null,sprite=null,flash=0,nextF=0,lt=0;
 function mkSprite(){const c=document.createElement('canvas');c.width=420;c.height=200;const g=c.getContext('2d');let s=11;const r=()=>(s=s*16807%2147483647)/2147483647;
