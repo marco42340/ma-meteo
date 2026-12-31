@@ -37,14 +37,14 @@ async function jeton(k){
  const j=await r.json().catch(()=>({}));if(!r.ok||!j.access_token)throw Object.assign(Error('cle'),{cle:1,d:j.error?.message||j.error||r.status});
  k.at=j.access_token;k.rt=j.refresh_token||k.rt;k.exp=Date.now()+(j.expires_in||10800)*1000;LS.set(NK,k);return k.at}
 const med=a=>{a=[...a].sort((x,y)=>x-y);const m=a.length>>1;return a.length?(a.length%2?a[m]:(a[m-1]+a[m])/2):null};
-function resume(l,p,el,R){const now=Date.now(),T=[],U=[],P=[],V=[];
+function resume(l,p,el,R){const now=Date.now(),T=[],U=[],P=[],V=[],W=[];
  for(const s of Array.isArray(l)?l:[]){if(!s?.place)continue;const[lo,la]=s.place.location||[],d=Math.hypot((la-p.lat)*111,(lo-p.lon)*111*Math.cos(p.lat*Math.PI/180));if(!(d<=R)||(el!=null&&s.place.altitude!=null&&Math.abs(s.place.altitude-el)>150))continue;
   for(const m of Object.values(s.measures||{})){
    if(!m)continue;if(m.res&&Array.isArray(m.type)){const t=Object.keys(m.res).sort((a,b)=>a-b).pop(),v=m.res[t];if(!Array.isArray(v)||!(now-t*1000<=H))continue;m.type.forEach((n,i)=>{if(n==='temperature'&&v[i]!=null&&v[i]>-45&&v[i]<55)T.push(v[i]-(el!=null&&s.place.altitude!=null?(el-s.place.altitude)*.0065:0));if(n==='humidity'&&v[i]>0)U.push(v[i])})}
    if(m.rain_timeutc&&now-m.rain_timeutc*1000<H)P.push({l:m.rain_live||0,h:m.rain_60min||0});
-   if(m.wind_timeutc&&now-m.wind_timeutc*1000<H&&m.gust_strength>=0)V.push(m.gust_strength)}}
+   if(m.wind_timeutc&&now-m.wind_timeutc*1000<H&&m.gust_strength>=0){V.push(m.gust_strength);W.push(m.wind_strength||0)}}}
  let t=null,n=0;if(T.length){const m=med(T),e=Math.max(1.5,3*med(T.map(x=>Math.abs(x-m)))),k=T.filter(x=>Math.abs(x-m)<=e);t=med(k);n=k.length}
- return{t,n,u:U.length?med(U):null,rn:P.length,wet:P.filter(x=>x.l>0).length,rain:P.length?med(P.map(x=>x.h)):null,g:V.length?Math.max(...V):null,R,at:now}}
+ return{t,n,u:U.length?med(U):null,rn:P.length,wet:P.filter(x=>x.l>0).length,rain:P.length?med(P.map(x=>x.h)):null,g:V.length>=2?Math.max(...V):null,w:W.length>=2?med(W):null,R,at:now}}
 const pause=ms=>new Promise(r=>setTimeout(r,ms));
 async function carre(p,R,tk,k){ // un petit carré à la fois ; Netatmo refuse souvent les grands (503)
  const a=R/111,o=R/(111*Math.cos(p.lat*Math.PI/180)),q=new URLSearchParams({lat_ne:(p.lat+a).toFixed(4),lon_ne:(p.lon+o).toFixed(4),lat_sw:(p.lat-a).toFixed(4),lon_sw:(p.lon-o).toFixed(4)});

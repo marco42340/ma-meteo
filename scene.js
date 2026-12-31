@@ -31,7 +31,7 @@ function show(){if(ready)return;ready=true;t0=performance.now();$('map').classLi
 function night(){if(!map||window.DEMO)return;const v=F.night>.5?'visible':'none';for(const l of['halo','rues'])if(map.getLayer(l))map.setLayoutProperty(l,'visibility',v)}
 function ground(){if(!map||!ready)return;const w=F.white;for(const l of map.getStyle().layers)if(l.type==='raster'){map.setPaintProperty(l.id,'raster-saturation',-.85*w);map.setPaintProperty(l.id,'raster-brightness-min',.5*w);map.setPaintProperty(l.id,'raster-contrast',.12*w)}
  const e=F.haut?1.15:1.8;if(map.getTerrain()?.exaggeration!==e)map.setTerrain({source:'dem',exaggeration:e})}
-function fx(n){Object.assign(F,n);const b=1-F.night*.5-F.cloud*.18*(1-F.night)-F.storm*.12;
+function fx(n){Object.assign(F,n);window.WX?.set({snow:Math.min(1,F.snow/2.2),rain:Math.min(1,F.rain/3),fog:F.fog,storm:F.storm,cloud:F.cloud,night:window.Photo?.on()&&Photo.cl()==='nuit'?F.night*.12:F.night,dusk:window.Photo?.on()&&['soir','matin','nuit'].includes(Photo.cl())?0:Math.max(0,1-Math.abs((F.al??30)-1)/8),wind:Math.max(F.wind,(F.gust||0)*.8),ground:F.white>.2?1:0});const b=1-F.night*.5-F.cloud*.18*(1-F.night)-F.storm*.12;
  $('map').style.filter=`brightness(${(b+F.white*.08).toFixed(2)}) saturate(${(1.15-F.night*.45-F.cloud*.3).toFixed(2)}) contrast(1.05)`;
  $('photo').style.filter=`brightness(${(1-F.night*.5-F.cloud*.12*(1-F.night)-F.storm*.15).toFixed(2)}) saturate(${(1.05-Math.max(0,F.cloud-.4)*.95-F.night*.3).toFixed(2)})`;
  $('tint').style.background=F.night>.05?`rgba(16,28,84,${F.night*.34})`:F.cloud>.7&&window.Photo?.on()?`linear-gradient(rgba(122,132,148,${(F.cloud-.6)*1.5}),rgba(122,132,148,${(F.cloud-.6)*.7}) 45%,transparent 80%)`:'none';if(ready){night();ground()}parts=[]}
@@ -51,6 +51,7 @@ function frame(t){requestAnimationFrame(frame);if(!vis||document.hidden||t-lt<30
   }
  g.globalAlpha=1;
  if(!ph&&(F.cloud>.8||F.rain)){g.fillStyle=F.night>.5?'rgba(10,14,30,.35)':`rgba(84,97,118,${.18+Math.min(.22,F.rain*.08)})`;g.fillRect(0,0,w,h)}
+ if(window.WX?.ok)return;
  const m=F.snow?Math.min(170,60+F.snow*60):F.rain?Math.min(260,70+F.rain*60):0,sl=Math.min(.6,F.wind/70);
  while(parts.length<m)parts.push({x:Math.random()*(w+200)-100,y:Math.random()*h,z:.4+Math.random()*.9,p:Math.random()*6});
  if(F.snow){g.fillStyle='#fff';for(const p of parts){p.y+=52*p.z*sp;p.x+=(Math.sin(t/900+p.p)*16+F.wind*.9)*p.z*sp;if(p.y>h){p.y=-5;p.x=Math.random()*(w+200)-150}if(p.x>w+10)p.x=-10;g.globalAlpha=.55+p.z*.35;g.beginPath();g.arc(p.x,p.y,1+p.z*1.9,0,7);g.fill()}}

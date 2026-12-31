@@ -35,6 +35,7 @@ button,input{font:inherit}button{cursor:pointer}
 #tint,#fx,#scrim{position:absolute;pointer-events:none}#tint{inset:30% 0 0;-webkit-mask-image:linear-gradient(#0000,#000 40%);mask-image:linear-gradient(#0000,#000 40%)}#fx{inset:0;width:100%;height:100%}
 #scrim{inset:36% 0 0;background:linear-gradient(#fff0,#fff0 25%,#060c1caa 62%,#060c1ce6)}
 #try{display:flex;gap:6px;overflow-x:auto;margin-top:8px}#try button{flex:none;min-height:44px;border:0;border-radius:22px;padding:0 14px;background:#0009;color:#fff;font-size:14px}#try button[aria-pressed=true]{background:#fff;color:#141a2a}
+#wx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.gl #photo img{visibility:hidden}.gl #tint{display:none}
 #photo{position:absolute;inset:0;overflow:hidden;opacity:0;transition:opacity 1.2s,filter 1s}.ph #photo{opacity:1}#photo img{position:absolute;left:0;top:0;max-width:none;will-change:transform}
 .ph #map,.ph #sky{visibility:hidden}.ph #tint{inset:0;-webkit-mask-image:none;mask-image:none}.ph #scrim{inset:0;background:linear-gradient(#060c1c88,#060c1c00 22%,#060c1c00 45%,#060c1c99 70%,#060c1ce6)}
 #vues{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}#vues button{min-height:44px;border:0;border-radius:22px;padding:0 14px;background:#0009;color:#fff;font-size:14px;font-weight:600}#vu{margin-top:8px}#vub,#vuc button{min-height:44px;border:1px solid #fff9;border-radius:22px;padding:0 14px;background:#0006;color:#fff;font-size:14px;margin-right:6px}#vuc{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}#vuc button{margin:0}
@@ -53,7 +54,7 @@ button,input{font:inherit}button{cursor:pointer}
 #det{font-size:15px}
 #skycap{font-size:13px;opacity:.95;margin:10px 0 0}
 </style>
-<header id="hero"><svg id="sky" aria-hidden="true"></svg><div id="map" aria-hidden="true"></div><div id="photo" aria-hidden="true"></div><div id="tint"></div><canvas id="fx" aria-hidden="true"></canvas><div id="scrim"></div>
+<header id="hero"><svg id="sky" aria-hidden="true"></svg><div id="map" aria-hidden="true"></div><div id="photo" aria-hidden="true"></div><div id="tint"></div><canvas id="wx" aria-hidden="true"></canvas><canvas id="fx" aria-hidden="true"></canvas><div id="scrim"></div>
 <div class="in">
  <div class="bar"><button id="place" aria-expanded="false">Choisir un lieu</button><button id="gps">Ma position</button></div>
  <div id="find" hidden><label for="q">Ville ou code postal</label><input id="q" type="search" autocomplete="off" placeholder="Ex. Limoges"><div id="res"></div></div>
@@ -114,6 +115,7 @@ th:first-child,td:first-child{text-align:left}thead th{border:0;color:var(--soft
 <section><h2>Aurores boréales</h2><div id="aur"></div></section>
 <section style="border:0"><h2>Tes autres sources</h2><a href="https://www.facebook.com/search/pages/?q=meteo42">Meteo42 sur Facebook</a> <a href="https://www.lachainemeteo.com/">La Chaîne Météo</a> <a href="https://weathermap.netatmo.com/">Carte Netatmo</a>
 <style>#reg summary{min-height:44px;font-weight:600;cursor:pointer;padding:10px 0}#reg input{display:block;width:100%;height:46px;font-size:16px;border-radius:10px;border:1px solid var(--soft);background:var(--bg);color:var(--ink);padding:0 12px;margin:4px 0 12px}#reg button{min-height:46px;border-radius:23px;border:0;background:var(--rain);color:var(--bg);font-weight:600;padding:0 18px;margin-right:8px}#reg button.x{background:none;color:var(--bad);border:1px solid var(--bad)}</style>
+<details id="amb"><summary style="min-height:44px;font-weight:600;cursor:pointer;padding:10px 0">Essayer les animations</summary><p class="soft">Pour voir le rendu. L'appli revient au direct après une minute.</p><div id="ambb" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px"></div></details>
 <details id="reg"><summary>Réglages Netatmo</summary><p id="nets" class="soft"></p><p>Ces clés restent sur ce téléphone et ne servent qu'à interroger Netatmo.</p>
 <label for="nid">Client ID</label><input id="nid" autocomplete="off" autocapitalize="off" spellcheck="false">
 <label for="nsec">Client secret</label><input id="nsec" type="password" autocomplete="off">
@@ -121,11 +123,12 @@ th:first-child,td:first-child{text-align:left}thead th{border:0;color:var(--soft
 <button id="nok">Enregistrer et tester</button><button id="ndel" class="x">Effacer</button> <button id="ndiag" class="x" style="color:var(--ink);border-color:var(--soft);margin-top:8px">Tester le contact</button><p id="nmsg" role="status" style="margin-top:12px"></p></details>
 <p class="soft" id="src">Vigilance : Météo-France (data.gouv.fr). Prévisions : Open-Meteo (Météo-France, ECMWF, DWD, NOAA, MeteoSwiss, Met Office). Aurores : NOAA. Qualité de l'air : Copernicus. Photos du lieu : Wikimedia Commons. Photos aériennes : IGN, Sentinel-2 cloudless par EOX (données Copernicus modifiées 2020). Relief : Terrain Tiles. Routes : OpenFreeMap, © OpenMapTiles, © contributeurs OpenStreetMap. Ciel : calculé sur ton téléphone.</p></section>
 </main>
-<script src="astronomy.js?v=8"></script>
+<script src="astronomy.js?v=10"></script>
 <script src="maplibre-gl.js"></script>
-<script src="sources.js?v=8"></script>
-<script src="scene.js?v=8"></script>
-<script src="photo.js?v=8"></script>
+<script src="wx.js?v=10"></script>
+<script src="sources.js?v=10"></script>
+<script src="scene.js?v=10"></script>
+<script src="photo.js?v=10"></script>
 <script>
 {
 const $=i=>document.getElementById(i),A=Astronomy,H=3600e3;
@@ -224,7 +227,8 @@ function render(){air();cams();try{sky();scene()}catch(e){console.error(e)}try{n
  const fresh=now-W.at<2*H&&c,tt=obsOk()?O.t:fresh?c.temperature_2m:h0.T;netTxt();
  $('temp').textContent=Math.round(tt)+'°';
  const lv=live();$('cond').textContent=fresh?lv.txt:lib(h0.c);$('vu').hidden=!fresh||DEMO;$('vut').textContent=lv?.seen?`Selon ce que tu as vu à ${hm(new Date(lv.seen))}.`:'';
- $('det').textContent=fresh?`Ressenti ${Math.round(c.apparent_temperature)}°. Vent de secteur ${dir(c.wind_direction_10m)} ${Math.round(c.wind_speed_10m)} km/h, rafales ${Math.round(c.wind_gusts_10m)}. Humidité ${Math.round(c.relative_humidity_2m)} %.`:'Prévision enregistrée plus tôt.';
+ const ob=obsOk(),vw=ob&&O.w!=null?O.w:c?.wind_speed_10m,vg=ob&&O.g!=null?O.g:c?.wind_gusts_10m,hu=ob&&O.u!=null?O.u:c?.relative_humidity_2m,re=fresh?c.apparent_temperature+(ob?O.t-c.temperature_2m:0):null;
+ $('det').textContent=fresh?`Ressenti ${Math.round(re)}°. Vent de secteur ${dir(c.wind_direction_10m)} ${Math.round(vw)} km/h, rafales ${Math.round(Math.max(vg,vw))}. Humidité ${Math.round(hu)}\u00a0%.`:'Prévision enregistrée plus tôt.';
  const today=dk(now),tm=W.hours.find(h=>h.t>now&&dk(h.t)!==today),tk=tm&&dk(tm.t),next=up.slice(0,24),tom=W.hours.filter(h=>dk(h.t)===tk);
  const a=conf(next),b=conf(tom);
  $('rel').innerHTML=a?`<span class="pill ${CL[a.l]}"></span><div><b>Fiabilité ${CN[a.l]} sur 24 h${b?', '+CN[b.l]+' pour demain':''}</b>${a.sp<=1?`Les ${W.nm} modèles comparés sont proches sur la température`:`Les ${W.nm} modèles comparés divergent sur la température`} (à ${n1(a.sp)}° près) et ${a.spl>.12?'ne sont pas d\'accord sur la pluie ou la neige':'d\'accord sur la pluie ou la neige'}.</div>`:'<div><b>Fiabilité non calculée</b>Il faut au moins deux modèles pour comparer.</div>';
@@ -285,11 +289,12 @@ function corrige(){if(!W||!obsOk())return;const n=Date.now(),h=W.hours.find(x=>x
  for(const x of W.hours){x.T0=x.T;if(x.t>n-H&&x.t<n+12*H)x.T+=d*Math.exp(-Math.max(0,x.t-n)/(4*H))}
  const E=store.get('ecarts')||{};if(E._!==h.t){MOD.forEach((m,i)=>{if(h.Ts[i]==null)return;const q=E[m[1]]||[0,0],e=Math.abs(h.Ts[i]-O.t);E[m[1]]=[q[1]?q[0]*.9+e*.1:e,q[1]+1]});E._=h.t;store.set('ecarts',E)}}
 const trustT=n=>{const E=store.get('ecarts')||{},v=MOD.map(m=>E[m[1]]).filter(q=>q&&q[1]>=6);const q=E[n];if(!q||q[1]<6||v.length<3)return 1;const m=v.reduce((a,x)=>a+x[0],0)/v.length;return Math.max(.5,Math.min(2,m/Math.max(.3,q[0])))};
-function netTxt(){const c=Sources.cles.get();$('net').textContent=obsOk()?`Mesuré à l'instant par ${O.n} stations Netatmo à moins de ${String(O.R).replace('.',',')} km${O.g!=null?`, rafale maxi ${Math.round(O.g)} km/h`:''}${O.rn&&O.rain>0?`, ${n1(O.rain)} mm de pluie en 1 h`:''}.`:OE||(c?.rt&&O?`Pas assez de stations Netatmo proches (${O.n}) : température issue des modèles.`:'');$('nets').textContent=c?.rt?(OE||'Netatmo est branché.'):'Pas encore branché.'}
+function netTxt(){const c=Sources.cles.get();$('net').textContent=obsOk()?`Mesuré à l'instant par ${O.n} stations Netatmo à moins de ${String(O.R).replace('.',',')} km${O.rn&&O.rain>0?`, ${n1(O.rain)} mm de pluie en 1 h`:''}.`:OE||(c?.rt&&O?`Pas assez de stations Netatmo proches (${O.n}) : température issue des modèles.`:'');$('nets').textContent=c?.rt?(OE||'Netatmo est branché.'):'Pas encore branché.'}
 let force=null;
 function scene(){Scene.set(place);const al=hor('Sun',now2(),obs()).altitude,nt=Math.min(1,Math.max(0,(2-al)/10)),c=W?.cur,h=W?.hours.find(x=>x.t>Date.now()-H),lw=live(),k=force?.c??lw?.k??h?.c??1,cc=(force?.cc??lw?.cc??h?.cc??20)/100,T=c?.temperature_2m??5;
- const sn=(k>=70&&k<78)||k===85||k===86,ra=k>=51&&!sn;
- Scene.fx({night:nt,cloud:sn||ra?Math.max(.85,cc):cc,snow:sn?(k===75||k===86?2:1):0,white:sn&&(force||T<=1)?.85:Math.min(.85,(h?.sd??0)*6),haut:(W?.el??0)>=700,rain:ra?(k>=95||k===65||k===82?3:k===63||k===81?2:1):0,fog:k>=45&&k<50?1:0,storm:k>=95?1:0,wind:c?.wind_speed_10m??10});if(DEMO||W||$('msg').textContent)Photo.go(place,sn||(h?.sd??0)>.05)}
+ const sn=(k>=70&&k<78)||k===85||k===86,ra=k>=51&&!sn,mm=force?1.6:Math.max(c?.precipitation??0,obsOk()&&O.rain||0,h?.P??0);
+ Scene.fx({al,night:nt,cloud:sn||ra?Math.max(.85,cc):cc,snow:sn?Math.max(k===75||k===86?2:1,Math.min(2.2,.6+mm*.8)):0,white:sn&&(force||T<=1)?.85:Math.min(.85,(h?.sd??0)*6),haut:(W?.el??0)>=700,rain:ra?(k>=95||k===65||k===82?3:k===63||k===81?2:Math.max(1,Math.min(3,.7+mm*.5))):0,fog:k>=45&&k<50?1:0,storm:k>=95?1:0,wind:force?.g?45:obsOk()&&O.w!=null?O.w:c?.wind_speed_10m??10,gust:force?force.g||20:obsOk()&&O.g!=null?O.g:c?.wind_gusts_10m??0});if(DEMO||W||$('msg').textContent)Photo.go(place,sn||(h?.sd??0)>.05,slot())}
+function slot(){const o=obs(),d=new Date(),a=hor('Sun',d,o).altitude;return a<-5?'nuit':a<9?(hor('Sun',new Date(+d+6e5),o).altitude>a?'matin':'soir'):'jour'}
 const now2=()=>force?.h!=null?new Date(new Date().setHours(force.h,force.m||0,0,0)):new Date();
 
 /* ---------- ciel ---------- */
@@ -387,6 +392,9 @@ function follow(){if(DEMO||!place.gps||!navigator.geolocation||Date.now()-suivi<
 document.addEventListener('visibilitychange',()=>{if(document.hidden||DEMO)return;if(Date.now()-last>10*6e4)load();follow()});
 setInterval(()=>{if(document.hidden)return;if(!DEMO&&Date.now()-last>15*6e4)load();else{sky();scene()}},6e4);
 const ro=new ResizeObserver(()=>{try{sky()}catch(e){console.error(e)}});ro.observe($('hero'));
+const AMB=[['Neige',{c:73,cc:95}],['Forte neige',{c:75,cc:100}],['Pluie',{c:61,cc:95}],['Forte pluie',{c:65,cc:100}],['Orage',{c:95,cc:100}],['Vent fort',{c:2,cc:50,g:95}],['Brouillard',{c:45,cc:70}],['Couvert',{c:3,cc:100}],['Soleil',{c:0,cc:5,h:12}],['Nuit',{c:0,cc:5,h:22}],['En direct',null]];let ambT=0;
+$('ambb').innerHTML=AMB.map((e,i)=>`<button data-i="${i}" style="min-height:44px;border-radius:22px;border:1px solid var(--soft);background:none;color:var(--ink);padding:0 14px">${e[0]}</button>`).join('');
+$('ambb').onclick=e=>{const b=e.target.closest('button');if(!b)return;const a=AMB[b.dataset.i];clearTimeout(ambT);force=a[1];render();if(force){$('cond').textContent=a[0]+' (essai)';ambT=setTimeout(()=>{force=null;render()},60000)}scrollTo({top:0,behavior:'smooth'})};
 if(DEMO){const E=[['En direct',null],['Soleil',{c:0,cc:5,h:12}],['Nuages',{c:3,cc:90,h:14}],['Pluie',{c:63,cc:95,h:14}],['Orage',{c:95,cc:100,h:15}],['Neige',{c:73,cc:95,h:11}],['Brouillard',{c:45,cc:60,h:9,m:30}],['Coucher de soleil',{c:1,cc:25,h:17}],['Nuit',{c:0,cc:5,h:22}]];$('try').hidden=false;
  $('try').innerHTML=E.map((e,i)=>`<button data-i="${i}" aria-pressed="${!i}">${e[0]}</button>`).join('');$('try').onclick=e=>{const b=e.target.closest('button');if(!b)return;force=E[b.dataset.i][1];$('try').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('cond').textContent=force?b.textContent+' (essai)':lib(W.cur.weather_code);sky();scene()}}
 load();follow();
