@@ -48,5 +48,8 @@ async function stations(p,el){const k=LS.get(NK);if(!k?.rt)return null;const tk=
   const j=await r.json().catch(()=>({}));if(r.status===401||r.status===403){delete k.at;LS.set(NK,k);throw Object.assign(Error('cle'),{cle:1,d:j.error?.message||r.status})}if(!r.ok)throw Error('netatmo '+r.status);
   b=resume(j.body,p,el,R);if(b.n>=3)break}
  return b}
-window.Sources={vigilance,stations,cles:{get:()=>LS.get(NK),set:(id,sec,rt)=>LS.set(NK,{id,sec,rt}),del:()=>LS.del(NK)}};
+/* test de contact, sans aucune clé : dit seulement si le navigateur a le droit de lire la réponse */
+async function diag(){const t=async(n,f)=>{try{const r=await f();return n+' : lisible ('+r.status+')'}catch(e){return n+' : bloqué ('+(e.name||e)+')'}},g='https://api.netatmo.com/api/getpublicdata?lat_ne=45.6&lon_ne=4.33&lat_sw=45.53&lon_sw=4.25';
+ return[await t('Jeton',()=>req('https://api.netatmo.com/oauth2/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token'})),await t('Mesures, en-tête',()=>req(g,{headers:{Authorization:'Bearer aucun'}})),await t('Mesures, simple',()=>req(g))]}
+window.Sources={diag,vigilance,stations,cles:{get:()=>LS.get(NK),set:(id,sec,rt)=>LS.set(NK,{id,sec,rt}),del:()=>LS.del(NK)}};
 })();

@@ -118,14 +118,14 @@ th:first-child,td:first-child{text-align:left}thead th{border:0;color:var(--soft
 <label for="nid">Client ID</label><input id="nid" autocomplete="off" autocapitalize="off" spellcheck="false">
 <label for="nsec">Client secret</label><input id="nsec" type="password" autocomplete="off">
 <label for="nrt">Refresh token</label><input id="nrt" type="password" autocomplete="off">
-<button id="nok">Enregistrer et tester</button><button id="ndel" class="x">Effacer</button><p id="nmsg" role="status" style="margin-top:12px"></p></details>
+<button id="nok">Enregistrer et tester</button><button id="ndel" class="x">Effacer</button> <button id="ndiag" class="x" style="color:var(--ink);border-color:var(--soft);margin-top:8px">Tester le contact</button><p id="nmsg" role="status" style="margin-top:12px"></p></details>
 <p class="soft" id="src">Vigilance : Météo-France (data.gouv.fr). Prévisions : Open-Meteo (Météo-France, ECMWF, DWD, NOAA, MeteoSwiss, Met Office). Aurores : NOAA. Qualité de l'air : Copernicus. Photos du lieu : Wikimedia Commons. Photos aériennes : IGN, Sentinel-2 cloudless par EOX (données Copernicus modifiées 2020). Relief : Terrain Tiles. Routes : OpenFreeMap, © OpenMapTiles, © contributeurs OpenStreetMap. Ciel : calculé sur ton téléphone.</p></section>
 </main>
-<script src="astronomy.js?v=5"></script>
+<script src="astronomy.js?v=6"></script>
 <script src="maplibre-gl.js"></script>
-<script src="sources.js?v=5"></script>
-<script src="scene.js?v=5"></script>
-<script src="photo.js?v=5"></script>
+<script src="sources.js?v=6"></script>
+<script src="scene.js?v=6"></script>
+<script src="photo.js?v=6"></script>
 <script>
 {
 const $=i=>document.getElementById(i),A=Astronomy,H=3600e3;
@@ -363,6 +363,7 @@ $('nok').onclick=async()=>{const v=['nid','nsec','nrt'].map(i=>$(i).value.trim()
  if(!Sources.cles.set(...v)){m.textContent='Ce navigateur refuse de garder les clés (navigation privée ?).';return}m.textContent='Test en cours…';$('nok').disabled=true;
  try{await mesures(true);render();['nid','nsec','nrt'].forEach(i=>$(i).value='');m.textContent=O?.n>=3?`C'est branché : ${n1(O.t)}° mesurés par ${O.n} stations à moins de ${O.R} km.`:`C'est branché, mais seulement ${O?.n||0} station proche à la même altitude ici.`}
  catch(e){m.textContent=e.cle?`Netatmo refuse les clés (${e.d}). Recopie les trois valeurs, avec un nouveau jeton.`:'Netatmo n\'a pas pu être contacté depuis l\'appli. Envoie-moi une capture de ce message : '+(e.message||e)}finally{$('nok').disabled=false}};
+$('ndiag').onclick=async()=>{$('nmsg').textContent='Test…';$('nmsg').textContent=(await Sources.diag()).join(' | ')};
 $('ndel').onclick=()=>{Sources.cles.del();O=null;OE='';$('nmsg').textContent='Clés effacées de ce téléphone.';if(W)for(const x of W.hours)if(x.T0!=null){x.T=x.T0;delete x.T0}render()};
 
 /* ---------- lieu ---------- */
